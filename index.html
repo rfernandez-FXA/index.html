@@ -1071,6 +1071,122 @@ header {
  
 /* Price provider pills */
 .prov-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+ 
+/* Price list view */
+.view-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  background: var(--surface);
+  flex-shrink: 0;
+}
+.view-tab {
+  padding: 9px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all .12s;
+  white-space: nowrap;
+}
+.view-tab:hover { color: var(--text2); }
+.view-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+ 
+/* Price list table */
+.price-list-wrap {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 20px;
+  display: none;
+}
+.price-list-wrap.visible { display: block; }
+.price-list-wrap::-webkit-scrollbar { width: 3px; }
+.price-list-wrap::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+ 
+.pl-filter-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pl-filter-btn {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  font-family: var(--sans);
+  transition: all .12s;
+}
+.pl-filter-btn.active { background: var(--text); color: #f5f3ef; border-color: var(--text); }
+.pl-filter-btn.missing.active { background: var(--red); border-color: var(--red); color: #fff; }
+ 
+.pl-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.pl-table th {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 7px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 1;
+}
+.pl-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.pl-table tr:hover td { background: var(--surface2); }
+.pl-table tr.missing-cost td { background: #fff8f0; }
+ 
+.pl-cost-input {
+  width: 100px;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 5px;
+  padding: 4px 7px;
+  color: var(--amber);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  outline: none;
+  transition: border-color .12s;
+}
+.pl-cost-input:focus { border-color: var(--amber); }
+.pl-cost-input.has-value { color: var(--accent); border-color: var(--green-border); background: var(--green-bg); }
+ 
+.ref-chip {
+  font-family: var(--mono);
+  font-size: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  color: var(--text2);
+  white-space: nowrap;
+}
+.missing-badge {
+  font-size: 9px;
+  font-family: var(--mono);
+  background: var(--amber-bg);
+  color: var(--amber);
+  border: 1px solid var(--amber-border);
+  border-radius: 10px;
+  padding: 1px 7px;
+}
 </style>
 </head>
 <body>
@@ -1104,6 +1220,11 @@ header {
   <button class="gm-btn" onclick="applyGlobalMargen(20)">20%</button>
   <span style="margin-left:8px;font-size:11px;color:#606060;font-family:var(--mono);">↑ aplica a todos los SKUs en la carga</span>
   <div class="current-scenario-chip" id="currentScenarioChip" style="display:none;margin-left:auto;"></div>
+  <button onclick="syncAll()" title="Sincronizar datos con otros usuarios"
+    style="margin-left:8px;background:transparent;border:1px solid #404040;border-radius:5px;color:#808080;font-size:11px;padding:3px 9px;cursor:pointer;font-family:var(--sans);transition:all .12s;"
+    onmouseover="this.style.borderColor='#6ee89a';this.style.color='#6ee89a'"
+    onmouseout="this.style.borderColor='#404040';this.style.color='#808080'"
+    id="syncBtn">↻ Sync</button>
 </div>
  
 <div class="layout">
@@ -1248,13 +1369,48 @@ header {
       </div>
     </div>
  
-    <!-- LOAD AREA -->
+    <!-- VIEW TABS -->
+    <div class="view-tabs">
+      <div class="view-tab active" id="tabCamion" onclick="switchView('camion')">Camión actual</div>
+      <div class="view-tab" id="tabPrecios" onclick="switchView('precios')">Lista de precios</div>
+    </div>
+ 
+    <!-- CAMION VIEW -->
     <div class="load-area" id="loadArea">
       <div class="empty-truck" id="emptyState">
         <div class="empty-icon">🚛</div>
         <div class="empty-text">Agrega productos desde el catálogo</div>
       </div>
       <div id="loadCards"></div>
+    </div>
+ 
+    <!-- PRICE LIST VIEW -->
+    <div class="price-list-wrap" id="priceListView">
+      <div class="pl-filter-row">
+        <span style="font-size:11px;color:var(--text3);font-family:var(--mono);">Filtrar:</span>
+        <button class="pl-filter-btn active" id="plf-all" onclick="filterPriceList('all')">Todos</button>
+        <button class="pl-filter-btn missing" id="plf-missing" onclick="filterPriceList('missing')">Sin costo</button>
+        <button class="pl-filter-btn" id="plf-det" onclick="filterPriceList('DETERGENTE')">Detergente</button>
+        <button class="pl-filter-btn" id="plf-sua" onclick="filterPriceList('SUAVIZANTE')">Suavizante</button>
+        <button class="pl-filter-btn" id="plf-jlt" onclick="filterPriceList('LAVATRASTES')">Lavatrastes</button>
+        <button class="pl-filter-btn" id="plf-sha" onclick="filterPriceList('SHAMPOO')">Shampoo/Acond</button>
+        <button class="pl-filter-btn" id="plf-jab" onclick="filterPriceList('JABON')">Jabon/Zote</button>
+        <span style="margin-left:auto;font-size:11px;color:var(--text3);font-family:var(--mono);" id="plCount"></span>
+      </div>
+      <table class="pl-table">
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Producto</th>
+            <th>Grupo</th>
+            <th style="text-align:center">Ref. FEB26</th>
+            <th style="text-align:center">Tu costo c/IVA</th>
+            <th style="text-align:center">Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="priceListBody"></tbody>
+      </table>
     </div>
  
     <!-- FOOTER -->
@@ -1277,8 +1433,6 @@ header {
       </div>
       <button class="btn-clear" onclick="clearAll()">✕ Limpiar</button>
     </div>
-  </div>
-</div>
  
 <script>
 // -------------------------------------------------------
@@ -1335,6 +1489,43 @@ const CAT = [
   {sku:"SHA0001",n:"SAVILE SH ACEITE ARG 700ML C/12",g:"SHAMPOO",m:"SAVILE",pz:12,tarStd:75,kgCaja:8.4},
   {sku:"ACC0001",n:"SAVILE ACOND COLAG 700ML C/12",g:"ACONDICIONADOR",m:"SAVILE",pz:12,tarStd:75,kgCaja:8.4},
   {sku:"CRP0001",n:"SEDAL CREMA PEINAR 300ML C/12",g:"CREMA PEINAR",m:"SEDAL",pz:12,tarStd:144,kgCaja:3.6},
+  {sku:"DET0021",n:"ARIEL REGULAR 850 GR C/11",g:"DETERGENTE",m:"ARIEL",pz:11,tarStd:105,kgCaja:9.35},
+  {sku:"SUA0012",n:"DOWNY ROMANCE 750 ML C/9",g:"SUAVIZANTE",m:"DOWNY",pz:9,tarStd:90,kgCaja:6.75},
+  {sku:"JLT0015",n:"JAB LIQ SALVO LIMON 300 ML C/14",g:"LAVATRASTES",m:"SALVO",pz:14,tarStd:90,kgCaja:4.2},
+  {sku:"SUA0010",n:"DOWNY PUREZA SILVESTRE 2.8 LT C/6",g:"SUAVIZANTE",m:"DOWNY",pz:6,tarStd:45,kgCaja:16.8},
+  {sku:"SUA0011",n:"DOWNY ROMANCE 2.6 LT C/6",g:"SUAVIZANTE",m:"DOWNY",pz:6,tarStd:45,kgCaja:15.6},
+  {sku:"DET0016",n:"LIQ PERSIL CLR 4.65 LT C/4",g:"DETERGENTE",m:"PERSIL",pz:4,tarStd:28,kgCaja:18.6},
+  {sku:"DET0017",n:"LIQ PERSIL CLR 6.64 LT C/3",g:"DETERGENTE",m:"PERSIL",pz:3,tarStd:30,kgCaja:19.92},
+  {sku:"DET0020",n:"LIQ PERSIL REGULAR 6.64 LT C/3",g:"DETERGENTE",m:"PERSIL",pz:3,tarStd:30,kgCaja:19.92},
+  {sku:"SHA0003",n:"SAVILE SH AGUACATE 2EN1 700ML C/12",g:"SHAMPOO",m:"SAVILE",pz:12,tarStd:75,kgCaja:8.4},
+  {sku:"SHA0004",n:"SAVILE SH ALMENDRA 700ML C/12",g:"SHAMPOO",m:"SAVILE",pz:12,tarStd:75,kgCaja:8.4},
+  {sku:"SHA0005",n:"SAVILE SH BIOTINA 700ML C/12",g:"SHAMPOO",m:"SAVILE",pz:12,tarStd:75,kgCaja:8.4},
+  {sku:"SHA0006",n:"SAVILE SH CELULAS MADRE 700ML C/12",g:"SHAMPOO",m:"SAVILE",pz:12,tarStd:75,kgCaja:8.4},
+  {sku:"SHA0007",n:"SAVILE SH CHILE 2EN1 700ML C/12",g:"SHAMPOO",m:"SAVILE",pz:12,tarStd:75,kgCaja:8.4},
+  {sku:"SHA0008",n:"SAVILE SH COLAGENO 700ML C/12",g:"SHAMPOO",m:"SAVILE",pz:12,tarStd:75,kgCaja:8.4},
+  {sku:"SHA0010",n:"SAVILE SH MIEL 2EN1 700ML C/12",g:"SHAMPOO",m:"SAVILE",pz:12,tarStd:75,kgCaja:8.4},
+  {sku:"SHA0011",n:"SAVILE SH NOPAL 2EN1 700ML C/12",g:"SHAMPOO",m:"SAVILE",pz:12,tarStd:75,kgCaja:8.4},
+  {sku:"DET0001",n:"ACE LIQUIDO 5L C/3",g:"DETERGENTE",m:"ACE",pz:3,tarStd:30,kgCaja:15},
+  {sku:"DET0012",n:"ARIEL REVITACOLOR 5 L C/3",g:"DETERGENTE",m:"ARIEL",pz:3,tarStd:48,kgCaja:15},
+  {sku:"JLT0002",n:"JAB LIQ AXION LIMON 400 ML C/15",g:"LAVATRASTES",m:"AXION",pz:15,tarStd:90,kgCaja:6},
+  {sku:"JLT0004",n:"JAB LIQ AXION LIMON 900ML C/12",g:"LAVATRASTES",m:"AXION",pz:12,tarStd:60,kgCaja:10.8},
+  {sku:"JLT0014",n:"JAB POLVO AXION LIMON 500 G C/24",g:"LAVATRASTES",m:"AXION",pz:24,tarStd:80,kgCaja:12},
+  {sku:"JLT0016",n:"JAB POLVO AXION LIMON 720G C/18",g:"LAVATRASTES",m:"AXION",pz:18,tarStd:60,kgCaja:12.96},
+  {sku:"JLT0017",n:"JAB POLVO AXION LIMON 900G C/14",g:"LAVATRASTES",m:"AXION",pz:14,tarStd:60,kgCaja:12.6},
+  {sku:"DET0015",n:"LIQ PERSIL CLR 3 LT C/6",g:"DETERGENTE",m:"PERSIL",pz:6,tarStd:36,kgCaja:18},
+  {sku:"DET0018",n:"LIQ PERSIL REGULAR 3 LT C/6",g:"DETERGENTE",m:"PERSIL",pz:6,tarStd:36,kgCaja:18},
+  {sku:"DET0019",n:"LIQ PERSIL REGULAR 4.65 LT C/4",g:"DETERGENTE",m:"PERSIL",pz:4,tarStd:30,kgCaja:18.6},
+  {sku:"JLT0011",n:"JAB LIQ SALVO PWR CLEAN 1.2L C/12",g:"LAVATRASTES",m:"SALVO",pz:12,tarStd:36,kgCaja:14.4},
+  {sku:"ACC0002",n:"SAVILE ACOND ALM VIT 700ML C/12",g:"ACONDICIONADOR",m:"SAVILE",pz:12,tarStd:75,kgCaja:8.4},
+  {sku:"SHA0002",n:"SAVILE SH ACEI DE COCO 700ML C/12",g:"SHAMPOO",m:"SAVILE",pz:12,tarStd:75,kgCaja:8.4},
+  {sku:"SHA0009",n:"SAVILE SH LISO DESLU KERA 700ML C/12",g:"SHAMPOO",m:"SAVILE",pz:12,tarStd:75,kgCaja:8.4},
+  {sku:"CRP0002",n:"SEDAL CREMA P LISO PERF 300ML C/12",g:"CREMA PEINAR",m:"SEDAL",pz:12,tarStd:144,kgCaja:3.6},
+  {sku:"CRP0003",n:"SEDAL CREMA P REST INST 300ML C/12",g:"CREMA PEINAR",m:"SEDAL",pz:12,tarStd:144,kgCaja:3.6},
+  {sku:"CRP0004",n:"SEDAL CREMA P RIZOS DEF 300ML C/12",g:"CREMA PEINAR",m:"SEDAL",pz:12,tarStd:144,kgCaja:3.6},
+  {sku:"SHA0012",n:"SEDAL SH CERAMIDAS 300ML C/12",g:"SHAMPOO",m:"SEDAL",pz:12,tarStd:144,kgCaja:3.6},
+  {sku:"SHA0013",n:"SEDAL SH LISO PERFECTO 300ML C/12",g:"SHAMPOO",m:"SEDAL",pz:12,tarStd:144,kgCaja:3.6},
+  {sku:"SUA0017",n:"SUAVITEL BABY ANTIBAC 850 ML C/12",g:"SUAVIZANTE",m:"SUAVITEL",pz:12,tarStd:75,kgCaja:10.2},
+  {sku:"SUA0020",n:"SUAVITEL CUI SUP MANZANA 740 ML C/16",g:"SUAVIZANTE",m:"SUAVITEL",pz:16,tarStd:60,kgCaja:11.84},
 ];
  
  
@@ -1382,8 +1573,9 @@ function calcRow(sku) {
   // Precio piso = costo neto por caja en USD (sin logistica - se muestra aparte)
   const pisoUSD = costoNeto / TC;
  
-  // Precio venta con margen aplicado
-  const pvpMXN = costoNeto * (1 + st.margen / 100);
+  // Precio venta — margen sobre precio de venta: PV = costo / (1 - margen%)
+  const margenFrac = Math.min(st.margen / 100, 0.9999); // cap at 99.99% to avoid div/0
+  const pvpMXN = costoNeto / (1 - margenFrac);
   const pvpUSD = pvpMXN / TC;
  
   return { prod, cajas, pesoTotal, costoNeto, costoSinIVA, etiqCaja, pisoUSD, pvpMXN, pvpUSD };
@@ -1456,7 +1648,8 @@ function addSKU(sku, e) {
     const prod = CAT.find(x => x.sku === sku);
     const gm = parseInt(document.getElementById('globalMargen').value);
     const db = PRICE_DB[sku];
-    const costoIVA = db && db.precio_min && db.precio_min > 0 ? db.precio_min : 0;
+    const masterPrices = getMasterPrices();
+    const costoIVA = masterPrices[sku] > 0 ? masterPrices[sku] : (db && db.precio_min && db.precio_min > 0 ? db.precio_min : 0);
     const proveedor = db && db.proveedor_min ? db.proveedor_min : null;
     load[sku] = { tarimas: 1, cajasTar: prod.tarStd, costoIVA, proveedor, margen: gm };
   } else {
@@ -1480,6 +1673,8 @@ function setTarimas(sku, val) {
 function setCajasTar(sku, val) {
   const v = parseInt(val) || 1;
   load[sku].cajasTar = Math.max(1, v);
+  // Save catalog override so all users see same tarima size
+  saveCatOverride(sku, 'tarStd', v);
   renderCardOnly(sku);
   renderGauges();
   renderFooter();
@@ -1555,6 +1750,202 @@ function buildPrecioSection(sku, st) {
 }
  
  
+ 
+function setPVDirectly(sku, pvUSD) {
+  const v = parseFloat(pvUSD);
+  if (!v || v <= 0) return;
+  const r = calcRow(sku);
+  const TC = p('tc');
+  if (r.costoNeto <= 0) { load[sku].margen = 13; return; }
+  const newMargen = Math.round((1 - r.costoNeto / (v * TC)) * 100);
+  load[sku].margen = Math.max(0, newMargen);
+  // Update slider and label without full re-render
+  const slider = document.getElementById('ms-' + sku);
+  const label  = document.getElementById('mpct-' + sku);
+  if (slider) slider.value = load[sku].margen;
+  if (label)  label.textContent = load[sku].margen + '%';
+  renderGauges();
+  renderFooter();
+}
+ 
+ 
+// -------------------------------------------------------
+// PRICE LIST VIEW
+// -------------------------------------------------------
+// Master cost store: sku -> costoIVA (persisted in localStorage)
+// shared async storage helpers
+// window.storage = Artifact shared storage (available in claude.ai)
+// Falls back to localStorage when running on GitHub Pages / standalone
+ 
+async function sharedGet(key) {
+  if (window.storage) {
+    try {
+      const r = await window.storage.get(key, true);
+      return r ? JSON.parse(r.value) : null;
+    } catch(e) {
+      // 404 = key not found yet (normal on first use), other errors fall back to localStorage
+      const v = localStorage.getItem(key);
+      return v ? JSON.parse(v) : null;
+    }
+  }
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : null; }
+  catch(e) { return null; }
+}
+ 
+async function sharedSet(key, val) {
+  const json = JSON.stringify(val);
+  // Always write to localStorage as local backup
+  try { localStorage.setItem(key, json); } catch(e) {}
+  // Try shared storage silently
+  if (window.storage) {
+    try { await window.storage.set(key, json, true); } catch(e) {}
+  }
+}
+ 
+// Master prices — fully shared
+let _masterPricesCache = {};
+ 
+async function loadMasterPricesFromCloud() {
+  const data = await sharedGet('fmx_master_prices');
+  if (data) _masterPricesCache = data;
+  return _masterPricesCache;
+}
+ 
+function getMasterPrices() {
+  // Sync read from cache (always up to date after loadMasterPricesFromCloud)
+  return _masterPricesCache;
+}
+ 
+async function saveMasterPrices(obj) {
+  _masterPricesCache = obj;
+  await sharedSet('fmx_master_prices', obj);
+}
+async function setMasterPrice(sku, val) {
+  const prices = getMasterPrices();
+  const v = parseFloat(val);
+  if (v > 0) prices[sku] = v; else delete prices[sku];
+  await saveMasterPrices(prices);
+  // Also update current load if this SKU is loaded
+  if (load[sku] !== undefined && v > 0) {
+    load[sku].costoIVA = v;
+    render();
+  }
+  // Update the input style live
+  const inp = document.getElementById('plci-' + sku);
+  if (inp) {
+    inp.classList.toggle('has-value', v > 0);
+    inp.value = v > 0 ? v : '';
+  }
+  updatePLCount();
+}
+ 
+let plCurrentFilter = 'all';
+ 
+function switchView(view) {
+  const isCamion = view === 'camion';
+  document.getElementById('loadArea').style.display = isCamion ? '' : 'none';
+  document.getElementById('priceListView').classList.toggle('visible', !isCamion);
+  document.getElementById('tabCamion').classList.toggle('active', isCamion);
+  document.getElementById('tabPrecios').classList.toggle('active', !isCamion);
+  if (!isCamion) renderPriceList(plCurrentFilter);
+}
+ 
+function filterPriceList(filter) {
+  plCurrentFilter = filter;
+  // Update filter buttons
+  ['all','missing','det','sua','jlt'].forEach(id => {
+    const btn = document.getElementById('plf-' + id);
+    if (btn) btn.classList.remove('active');
+  });
+  const map = {all:'plf-all', missing:'plf-missing', DETERGENTE:'plf-det', SUAVIZANTE:'plf-sua', LAVATRASTES:'plf-jlt'};
+  const activeId = map[filter] || 'plf-all';
+  const activeBtn = document.getElementById(activeId);
+  if (activeBtn) activeBtn.classList.add('active');
+  renderPriceList(filter);
+}
+ 
+function updatePLCount() {
+  const prices = getMasterPrices();
+  const withCost = CAT.filter(p => prices[p.sku] || (PRICE_DB[p.sku] && PRICE_DB[p.sku].precio_min)).length;
+  const missing = CAT.length - CAT.filter(p => prices[p.sku] > 0).length;
+  const el = document.getElementById('plCount');
+  if (el) el.textContent = CAT.length + ' productos · ' + missing + ' sin costo propio';
+}
+ 
+function renderPriceList(filter) {
+  const tbody = document.getElementById('priceListBody');
+  if (!tbody) return;
+  const prices = getMasterPrices();
+ 
+  let filtered = [...CAT];
+  if (filter === 'missing') filtered = filtered.filter(p => !prices[p.sku] || prices[p.sku] <= 0);
+  else if (filter === 'SHAMPOO') filtered = filtered.filter(p => p.g === 'SHAMPOO' || p.g === 'ACONDICIONADOR' || p.g === 'CREMA PEINAR');
+  else if (filter === 'JABON') filtered = filtered.filter(p => p.g === 'JABON');
+  else if (filter !== 'all') filtered = filtered.filter(p => p.g === filter);
+ 
+  // Sort: missing cost first, then alphabetical
+  filtered.sort((a,b) => {
+    const aHas = prices[a.sku] > 0 ? 1 : 0;
+    const bHas = prices[b.sku] > 0 ? 1 : 0;
+    if (aHas !== bHas) return aHas - bHas;
+    return a.n.localeCompare(b.n);
+  });
+ 
+  tbody.innerHTML = filtered.map(prod => {
+    const db = PRICE_DB[prod.sku];
+    const refPrecio = db && db.precio_min > 0 ? db.precio_min : null;
+    const myPrecio = prices[prod.sku] || 0;
+    const hasMy = myPrecio > 0;
+    const hasCosto = hasMy || refPrecio;
+    const rowClass = !hasMy ? 'missing-cost' : '';
+    const statusBadge = hasMy
+      ? '<span style="font-size:9px;font-family:var(--mono);background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);border-radius:10px;padding:1px 7px;">Cotizado</span>'
+      : '<span class="missing-badge">Pendiente</span>';
+    const refDisplay = refPrecio
+      ? '<span class="ref-chip">$' + refPrecio.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2}) + '</span>'
+      : '<span style="font-size:10px;color:var(--text3);font-family:var(--mono);">—</span>';
+    const addBtn = load[prod.sku]
+      ? '<span style="font-size:10px;color:var(--green);font-family:var(--mono);">En camion</span>'
+      : '<button onclick="addFromPL(\'' + prod.sku + '\')" style="font-size:10px;font-family:var(--sans);font-weight:600;background:transparent;border:1px solid var(--border2);border-radius:4px;padding:3px 8px;cursor:pointer;color:var(--text2);" onmouseover="this.style.borderColor=\'var(--accent)\';this.style.color=\'var(--accent)\'" onmouseout="this.style.borderColor=\'var(--border2)\';this.style.color=\'var(--text2)\'">+ Camion</button>';
+ 
+    return '<tr class="' + rowClass + '">'
+      + '<td><span style="font-family:var(--mono);font-size:10px;color:var(--text3);">' + prod.sku + '</span></td>'
+      + '<td><span style="font-size:12px;font-weight:600;">' + prod.n + '</span></td>'
+      + '<td><span style="font-size:10px;color:var(--text2);">' + prod.g + '</span></td>'
+      + '<td style="text-align:center;">' + refDisplay + '</td>'
+      + '<td style="text-align:center;">'
+      + '<input id="plci-' + prod.sku + '" class="pl-cost-input' + (hasMy ? ' has-value' : '') + '" type="number" step="0.5"'
+      + ' value="' + (hasMy ? myPrecio : '') + '"'
+      + ' placeholder="' + (refPrecio ? refPrecio : 'Ingresa...') + '"'
+      + ' onchange="setMasterPrice(\'' + prod.sku + '\',this.value)">'
+      + '</td>'
+      + '<td style="text-align:center;">' + statusBadge + '</td>'
+      + '<td style="text-align:right;padding-right:4px;">' + addBtn + '</td>'
+      + '</tr>';
+  }).join('');
+ 
+  updatePLCount();
+}
+ 
+function addFromPL(sku) {
+  const prices = getMasterPrices();
+  const db = PRICE_DB[sku];
+  const prod = CAT.find(x => x.sku === sku);
+  if (!prod) return;
+  const gm = parseInt(document.getElementById('globalMargen').value);
+  // Use master price > ref price > 0
+  const costo = prices[sku] > 0 ? prices[sku] : (db && db.precio_min > 0 ? db.precio_min : 0);
+  if (!load[sku]) {
+    load[sku] = { tarimas: 1, cajasTar: prod.tarStd, costoIVA: costo, proveedor: null, margen: gm };
+  } else {
+    load[sku].tarimas += 1;
+  }
+  // Switch to truck view and render
+  switchView('camion');
+  render();
+  showToast(prod.n + ' agregado al camion');
+}
+ 
 // -------------------------------------------------------
 // RENDER ALL
 // -------------------------------------------------------
@@ -1610,25 +2001,50 @@ function buildCardHTML(sku) {
       + '<div class="margin-slider-row">'
       + '<input type="range" class="margin-slider" min="0" max="40" step="1"'
       + ' value="' + st.margen + '"'
-      + ' oninput="setMargen(\'' + sku + '\',this.value);document.getElementById(\'mpct-' + sku + '\').textContent=this.value+\'%\'">'
+      + ' id="ms-' + sku + '" oninput="setMargen(\'' + sku + '\',this.value);document.getElementById(\'mpct-' + sku + '\').textContent=this.value+\'%\'">'
       + '</div>'
       + warnHTML
       + '</div>'
  
       + '<div class="price-results" style="margin-top:8px;">'
-      + '<div class="price-box">'
-      + '<div class="price-box-val" style="color:' + pvpColor + '">$' + r.pvpUSD.toFixed(2) + '</div>'
-      + '<div class="price-box-lbl">PV USD/caja</div>'
+      + '<div class="price-box" style="position:relative;">'
+      + '<div style="font-size:9px;color:var(--text3);font-family:var(--mono);text-align:center;margin-bottom:2px;">PV USD/caja</div>'
+      + '<div style="display:flex;align-items:center;gap:3px;justify-content:center;">'
+      + '<span style="font-family:var(--mono);font-size:12px;color:' + pvpColor + ';">$</span>'
+      + '<input id="pv-' + sku + '" type="number" step="0.01"'
+      + ' value="' + r.pvpUSD.toFixed(2) + '"'
+      + ' style="width:64px;background:transparent;border:none;border-bottom:1.5px solid ' + pvpColor + ';color:' + pvpColor + ';font-family:var(--mono);font-size:13px;font-weight:700;text-align:center;outline:none;padding:0 2px;"'
+      + ' onchange="setPVDirectly(\'' + sku + '\',this.value)"'
+      + ' title="Edita el PV directamente — ajusta el margen en reversa">'
+      + '</div>'
       + '</div>'
       + '<div class="price-box">'
-      + '<div class="price-box-val" style="color:var(--text2)">' + r.pvpMXN.toFixed(2) + '</div>'
-      + '<div class="price-box-lbl">PV MXN/caja</div>'
+      + '<div style="font-size:9px;color:var(--text3);font-family:var(--mono);text-align:center;margin-bottom:2px;">PV MXN/caja</div>'
+      + '<div style="font-family:var(--mono);font-size:13px;font-weight:700;color:var(--text2);text-align:center;">' + r.pvpMXN.toFixed(2) + '</div>'
       + '</div>'
       + '</div>';
   } else {
+    // No cost yet — show margin + PV as pending, floor price greyed
     floorAndMargin =
-      '<div style="font-size:11px;color:var(--text3);font-family:var(--mono);padding:8px 0;">'
-      + 'Selecciona un proveedor para ver precio piso y margen'
+      '<div class="floor-line" style="margin-top:8px;opacity:.45;">'
+      + '<div><div class="floor-label">🔻 PRECIO PISO</div><div class="floor-sub">ingresa costo para calcular</div></div>'
+      + '<div class="floor-val">— USD</div>'
+      + '</div>'
+      + '<div style="margin-top:8px;">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">'
+      + '<span style="font-size:10px;color:var(--text3);font-family:var(--mono);">MARGEN</span>'
+      + '<span class="margin-pct" id="mpct-' + sku + '">' + st.margen + '%</span>'
+      + '</div>'
+      + '<div class="margin-slider-row">'
+      + '<input type="range" class="margin-slider" min="0" max="40" step="1"'
+      + ' id="ms-' + sku + '" value="' + st.margen + '"'
+      + ' oninput="setMargen(\'' + sku + '\',this.value);document.getElementById(\'mpct-' + sku + '\').textContent=this.value+\'%\'">' 
+      + '</div></div>'
+      + '<div class="price-results" style="margin-top:8px;opacity:.45;">'
+      + '<div class="price-box"><div style="font-size:9px;color:var(--text3);font-family:var(--mono);text-align:center;margin-bottom:2px;">PV USD/caja</div>'
+      + '<div style="font-family:var(--mono);font-size:13px;font-weight:700;color:var(--text3);text-align:center;">—</div></div>'
+      + '<div class="price-box"><div style="font-size:9px;color:var(--text3);font-family:var(--mono);text-align:center;margin-bottom:2px;">PV MXN/caja</div>'
+      + '<div style="font-family:var(--mono);font-size:13px;font-weight:700;color:var(--text3);text-align:center;">—</div></div>'
       + '</div>';
   }
  
@@ -1719,50 +2135,51 @@ function colorByRange(val, min, max) {
  
 function renderGauges() {
   const t = calcTotals();
+  const gEl = id => document.getElementById(id);
   const MAX_TAR = 30, PMIN = 18500, PMAX = 20000;
  
   const tarColor = t.totalTar > MAX_TAR ? 'g-bad' : t.totalTar > 0 ? 'g-ok' : 'g-dim';
   const pesoColor = t.totalPeso > PMAX ? 'g-bad' : t.totalPeso >= PMIN ? 'g-ok' : t.totalPeso > 0 ? 'g-warn' : 'g-dim';
  
-  document.getElementById('gTar').textContent = t.totalTar;
-  document.getElementById('gTar').className = 'gauge-num ' + tarColor;
-  document.getElementById('gPeso').textContent = fmt(t.totalPeso);
-  document.getElementById('gPeso').className = 'gauge-num ' + pesoColor;
-  document.getElementById('gCajas').textContent = fmt(t.totalCajas);
-  document.getElementById('gCajas').className = 'gauge-num ' + (t.totalCajas > 0 ? 'g-ok' : 'g-dim');
+  { const _e=gEl('gTar'); if(_e) _e.textContent = t.totalTar; }
+  { const _e=gEl('gTar'); if(_e) _e.className = 'gauge-num ' + tarColor; }
+  { const _e=gEl('gPeso'); if(_e) _e.textContent = fmt(t.totalPeso); }
+  { const _e=gEl('gPeso'); if(_e) _e.className = 'gauge-num ' + pesoColor; }
+  { const _e=gEl('gCajas'); if(_e) _e.textContent = fmt(t.totalCajas); }
+  { const _e=gEl('gCajas'); if(_e) _e.className = 'gauge-num ' + (t.totalCajas > 0 ? 'g-ok' : 'g-dim'); }
  
   const tarPct = Math.min(t.totalTar / MAX_TAR * 100, 105);
   const pesoPct = Math.min(t.totalPeso / PMAX * 100, 105);
   const tarBarColor = t.totalTar > MAX_TAR ? '#9b1c1c' : t.totalTar >= 25 ? '#1a6b3a' : '#92400e';
   const pesoBarColor = t.totalPeso > PMAX ? '#9b1c1c' : t.totalPeso >= PMIN ? '#1a6b3a' : '#92400e';
  
-  document.getElementById('bTar').style.width = tarPct + '%';
-  document.getElementById('bTar').style.background = tarBarColor;
-  document.getElementById('bTarVal').textContent = t.totalTar + ' / 30';
-  document.getElementById('bTarVal').style.color = tarBarColor;
+  { const _e=gEl('bTar'); if(_e) _e.style.width = tarPct + '%'; }
+  { const _e=gEl('bTar'); if(_e) _e.style.background = tarBarColor; }
+  { const _e=gEl('bTarVal'); if(_e) _e.textContent = t.totalTar + ' / 30'; }
+  { const _e=gEl('bTarVal'); if(_e) _e.style.color = tarBarColor; }
  
-  document.getElementById('bPeso').style.width = pesoPct + '%';
-  document.getElementById('bPeso').style.background = pesoBarColor;
-  document.getElementById('bPesoVal').textContent = fmt(t.totalPeso) + ' / 20,000 kg';
-  document.getElementById('bPesoVal').style.color = pesoBarColor;
+  { const _e=gEl('bPeso'); if(_e) _e.style.width = pesoPct + '%'; }
+  { const _e=gEl('bPeso'); if(_e) _e.style.background = pesoBarColor; }
+  { const _e=gEl('bPesoVal'); if(_e) _e.textContent = fmt(t.totalPeso) + ' / 20,000 kg'; }
+  { const _e=gEl('bPesoVal'); if(_e) _e.style.color = pesoBarColor; }
  
   // Utilidad
   const util = t.utilidad;
   const uColor = util > 4000 ? 'var(--amber)' : util >= 1000 ? 'var(--green)' : util > 0 ? 'var(--red)' : 'var(--text3)';
-  document.getElementById('uVal1').textContent = t.totalCajas > 0 ? '$' + fmt(util) : '-';
-  document.getElementById('uVal1').style.color = uColor;
+  { const _e=gEl('uVal1'); if(_e) _e.textContent = t.totalCajas > 0 ? '$' + fmt(util) : '-'; }
+  { const _e=gEl('uVal1'); if(_e) _e.style.color = uColor; }
   // Min (5% all)
   const utilMin = calcUtilAtMargen(5);
   const utilMax = calcUtilAtMargen(20);
   const uColorMin = utilMin >= 1000 ? 'var(--green)' : 'var(--red)';
   const uColorMax = utilMax >= 1000 ? 'var(--green)' : 'var(--red)';
-  document.getElementById('uVal2').textContent = t.totalCajas > 0 ? '$' + fmt(utilMin) : '-';
-  document.getElementById('uVal2').style.color = uColorMin;
-  document.getElementById('uVal3').textContent = t.totalCajas > 0 ? '$' + fmt(utilMax) : '-';
-  document.getElementById('uVal3').style.color = uColorMax;
+  { const _e=gEl('uVal2'); if(_e) _e.textContent = t.totalCajas > 0 ? '$' + fmt(utilMin) : '-'; }
+  { const _e=gEl('uVal2'); if(_e) _e.style.color = uColorMin; }
+  { const _e=gEl('uVal3'); if(_e) _e.textContent = t.totalCajas > 0 ? '$' + fmt(utilMax) : '-'; }
+  { const _e=gEl('uVal3'); if(_e) _e.style.color = uColorMax; }
  
   // Status chip
-  const chip = document.getElementById('statusPill');
+  const chip = gEl('statusPill');
   if (t.totalCajas === 0) {
     chip.textContent = 'CAMIÓN VACÍO'; chip.className = 'status-pill pill-empty';
   } else if (t.totalTar > MAX_TAR) {
@@ -1778,7 +2195,7 @@ function renderGauges() {
   }
  
   // TC display
-  document.getElementById('tcDisplay').textContent = 'TC: $' + p('tc').toFixed(2);
+  { const _e=gEl('tcDisplay'); if(_e) _e.textContent = 'TC: $' + p('tc').toFixed(2); }
 }
  
 function calcUtilAtMargen(margenPct) {
@@ -1795,7 +2212,8 @@ function calcUtilAtMargen(margenPct) {
     const etiqCaja = prod.pz * etiqPrecio;
     const costoNeto = costoSinIVA + etiqCaja;
     const costoNetoCajas = costoNeto * cajas / TC;
-    const pvpUSD = costoNeto > 0 ? costoNeto * (1 + margenPct/100) / TC : 0;
+    const margenF = Math.min(margenPct/100, 0.9999);
+    const pvpUSD = costoNeto > 0 ? (costoNeto / (1 - margenF)) / TC : 0;
     ingreso += pvpUSD * cajas;
     costoTotalScenario += costoNetoCajas;
   });
@@ -1804,16 +2222,73 @@ function calcUtilAtMargen(margenPct) {
  
 function renderFooter() {
   const t = calcTotals();
-  document.getElementById('ftLog').textContent = t.totalCajas > 0 ? '$' + fmt(t.logistica) + ' USD' : '$0 USD';
-  document.getElementById('ftCosto').textContent = t.totalCajas > 0 ? '$' + fmt(t.costoTotalUSD) + ' USD' : '$0 USD';
-  document.getElementById('ftIngreso').textContent = t.totalCajas > 0 ? '$' + fmt(t.ingresoUSD) + ' USD' : '$0 USD';
+  const set = (id, val, color) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = val;
+    if (color !== undefined) el.style.color = color;
+  };
+  set('ftLog',      t.totalCajas > 0 ? '$' + fmt(t.logistica)     + ' USD' : '$0 USD');
+  set('ftCosto',    t.totalCajas > 0 ? '$' + fmt(t.costoTotalUSD)  + ' USD' : '$0 USD');
+  set('ftIngreso',  t.totalCajas > 0 ? '$' + fmt(t.ingresoUSD)     + ' USD' : '$0 USD');
   const utilColor = t.utilidad >= 1000 ? 'var(--green)' : t.utilidad > 0 ? 'var(--amber)' : 'var(--red)';
-  document.getElementById('ftUtilidad').textContent = t.totalCajas > 0 ? '$' + fmt(t.utilidad) + ' USD' : '$0 USD';
-  document.getElementById('ftUtilidad').style.color = utilColor;
+  set('ftUtilidad', t.totalCajas > 0 ? '$' + fmt(t.utilidad)       + ' USD' : '$0 USD', utilColor);
 }
+ 
+// Params cache for cloud sync
+let _paramSaveTimer = null;
  
 function onParamChange() {
   render();
+  // Debounce cloud save — save 1.5s after last change
+  clearTimeout(_paramSaveTimer);
+  _paramSaveTimer = setTimeout(saveParamsToCloud, 1500);
+}
+ 
+async function saveParamsToCloud() {
+  const params = {};
+  ['tc','flete','agmx','agusa','iousa','io3pl','costotar','etiqueta'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) params[id] = el.value;
+  });
+  params.globalMargen = document.getElementById('globalMargen')?.value;
+  await sharedSet('fmx_params', params);
+}
+ 
+async function loadParamsFromCloud() {
+  const params = await sharedGet('fmx_params');
+  if (!params) return;
+  ['tc','flete','agmx','agusa','iousa','io3pl','costotar','etiqueta'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && params[id] !== undefined) el.value = params[id];
+  });
+  if (params.globalMargen) {
+    const el = document.getElementById('globalMargen');
+    const lbl = document.getElementById('globalMargenVal');
+    if (el) { el.value = params.globalMargen; }
+    if (lbl) { lbl.textContent = params.globalMargen + '%'; }
+  }
+}
+ 
+// Catalog overrides (custom tarima sizes saved by users)
+let _catOverridesCache = {};
+ 
+async function loadCatOverridesFromCloud() {
+  const data = await sharedGet('fmx_cat_overrides');
+  if (data) {
+    _catOverridesCache = data;
+    // Apply overrides to CAT
+    Object.entries(data).forEach(([sku, overrides]) => {
+      const prod = CAT.find(p => p.sku === sku);
+      if (prod) Object.assign(prod, overrides);
+    });
+  }
+}
+ 
+async function saveCatOverride(sku, field, val) {
+  if (!_catOverridesCache[sku]) _catOverridesCache[sku] = {};
+  _catOverridesCache[sku][field] = val;
+  await sharedSet('fmx_cat_overrides', _catOverridesCache);
 }
  
  
@@ -1858,16 +2333,25 @@ function switchTab(tab) {
 // -------------------------------------------------------
 // SCENARIO STORAGE
 // -------------------------------------------------------
+// Scenarios — shared across users
+let _scenariosCache = [];
+ 
+async function loadScenariosFromCloud() {
+  const data = await sharedGet('fmx_scenarios');
+  if (data) _scenariosCache = data;
+  return _scenariosCache;
+}
+ 
 function getScenarios() {
-  try { return JSON.parse(localStorage.getItem('fmx_scenarios') || '[]'); }
-  catch(e) { return []; }
+  return _scenariosCache;
 }
  
-function saveScenarios(arr) {
-  localStorage.setItem('fmx_scenarios', JSON.stringify(arr));
+async function saveScenarios(arr) {
+  _scenariosCache = arr;
+  await sharedSet('fmx_scenarios', arr);
 }
  
-function saveScenario() {
+async function saveScenario() {
   const warn = document.getElementById('saveWarning');
   const cliente = document.getElementById('scCliente').value.trim();
   const po      = document.getElementById('scPO').value.trim();
@@ -1898,7 +2382,7 @@ function saveScenario() {
  
   const arr = getScenarios();
   arr.unshift(scenario);
-  saveScenarios(arr);
+  await saveScenarios(arr);
  
   currentScenario = meta;
   updateScenarioChip();
@@ -1926,9 +2410,9 @@ function loadScenario(id) {
   showToast('Escenario cargado: ' + sc.meta.cliente + ' . ' + sc.meta.po);
 }
  
-function deleteScenario(id) {
+async function deleteScenario(id) {
   const arr = getScenarios().filter(s => s.id !== id);
-  saveScenarios(arr);
+  await saveScenarios(arr);
   renderScenarioList();
 }
  
@@ -2278,6 +2762,90 @@ function addCustomProduct() {
   render();
   showToast('Producto agregado: ' + nombre);
 }
+ 
+async function syncAll() {
+  const btn = document.getElementById('syncBtn');
+  if (btn) { btn.textContent = '↻ Syncing...'; btn.style.color = '#6ee89a'; }
+  try {
+    await Promise.all([
+      loadMasterPricesFromCloud(),
+      loadScenariosFromCloud(),
+      loadParamsFromCloud(),
+      loadCatOverridesFromCloud(),
+    ]);
+    // Re-apply prices to current load
+    Object.keys(load).forEach(sku => {
+      const mp = _masterPricesCache[sku];
+      if (mp > 0 && load[sku].costoIVA === 0) load[sku].costoIVA = mp;
+    });
+    render();
+    if (btn) { btn.textContent = '✓ Sincronizado'; setTimeout(() => { btn.textContent = '↻ Sync'; btn.style.color = '#808080'; }, 2000); }
+    showToast('Datos sincronizados con otros usuarios');
+  } catch(e) {
+    if (btn) { btn.textContent = '↻ Sync'; btn.style.color = '#808080'; }
+    showToast('Sin acceso al storage compartido');
+  }
+}
+ 
+// -------------------------------------------------------
+// INIT — async boot with shared storage sync
+// -------------------------------------------------------
+async function boot() {
+  // Show loading state
+  const loadArea = document.getElementById('loadArea');
+  const emptyState = document.getElementById('emptyState');
+  if (emptyState) {
+    emptyState.innerHTML = '<div class="empty-icon" style="font-size:28px;opacity:.4;animation:spin 1s linear infinite;">◌</div>'
+      + '<div class="empty-text">Sincronizando datos compartidos...</div>';
+    emptyState.style.display = 'flex';
+  }
+ 
+  try {
+    // Load all shared data in parallel
+    await Promise.all([
+      loadMasterPricesFromCloud(),
+      loadScenariosFromCloud(),
+      loadParamsFromCloud(),
+      loadCatOverridesFromCloud(),
+    ]);
+  } catch(e) {
+    console.warn('Shared storage not available, using local only:', e);
+  }
+ 
+  // Restore empty state
+  if (emptyState) {
+    emptyState.innerHTML = '<div class="empty-icon">🚛</div>'
+      + '<div class="empty-text">Agrega productos desde el catálogo</div>';
+  }
+ 
+  renderCatalog();
+  renderGauges();
+  renderFooter();
+ 
+  // Show sync badge
+  showSyncBadge();
+}
+ 
+function showSyncBadge() {
+  const chip = document.getElementById('currentScenarioChip');
+  if (!chip) return;
+  const hasPrices = Object.keys(_masterPricesCache).length;
+  const hasScenarios = _scenariosCache.length;
+  if (hasPrices || hasScenarios) {
+    chip.textContent = hasPrices + ' precios · ' + hasScenarios + ' escenarios sincronizados';
+    chip.style.display = '';
+    setTimeout(() => {
+      if (!currentScenario) chip.style.display = 'none';
+    }, 4000);
+  }
+}
+ 
+// Spin animation for loading
+const spinStyle = document.createElement('style');
+spinStyle.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
+document.head.appendChild(spinStyle);
+ 
+boot();
  
 // -------------------------------------------------------
 // INIT
