@@ -1,0 +1,2409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORMEXA — Simulador Comercial</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f3ef;
+  --surface: #ffffff;
+  --surface2: #f0ede8;
+  --border: #e2ddd6;
+  --border2: #ccc8c0;
+  --text: #1a1816;
+  --text2: #6b6560;
+  --text3: #9c9590;
+  --green: #1a6b3a;
+  --green-bg: #eaf4ee;
+  --green-border: #a8d9b8;
+  --red: #9b1c1c;
+  --red-bg: #fef2f2;
+  --red-border: #fca5a5;
+  --amber: #92400e;
+  --amber-bg: #fffbeb;
+  --amber-border: #fcd34d;
+  --blue: #1e3a8a;
+  --blue-bg: #eff6ff;
+  --blue-border: #bfdbfe;
+  --accent: #1a6b3a;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Syne', sans-serif;
+}
+ 
+* { margin: 0; padding: 0; box-sizing: border-box; }
+ 
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  font-size: 14px;
+}
+ 
+/* ── HEADER ── */
+header {
+  background: var(--text);
+  color: #f5f3ef;
+  padding: 0 24px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+ 
+.logo {
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: .06em;
+}
+.logo em { color: #6ee89a; font-style: normal; }
+ 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+ 
+.status-pill {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-weight: 500;
+  border: 1px solid;
+  transition: all .2s;
+}
+.pill-ok    { background: var(--green-bg);  color: var(--green); border-color: var(--green-border); }
+.pill-warn  { background: var(--amber-bg);  color: var(--amber); border-color: var(--amber-border); }
+.pill-bad   { background: var(--red-bg);    color: var(--red);   border-color: var(--red-border); }
+.pill-empty { background: var(--surface2);  color: var(--text3); border-color: var(--border); }
+ 
+.tc-display {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #9c9590;
+}
+ 
+/* ── LAYOUT ── */
+.layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  height: calc(100vh - 52px);
+  overflow: hidden;
+}
+ 
+/* ── LEFT PANEL ── */
+.left {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+ 
+.panel-block {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+ 
+.block-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+ 
+/* params */
+.params-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+ 
+.param {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 9px;
+}
+ 
+.param-lbl {
+  font-size: 10px;
+  color: var(--text3);
+  font-family: var(--mono);
+  margin-bottom: 3px;
+}
+ 
+.param-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+ 
+.param-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  outline: none;
+  min-width: 0;
+}
+ 
+.param-unit {
+  font-size: 10px;
+  color: var(--text3);
+  font-family: var(--mono);
+  flex-shrink: 0;
+}
+ 
+/* search */
+.search-wrap {
+  position: relative;
+}
+.search-icon {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text3);
+  font-size: 13px;
+  pointer-events: none;
+}
+.search-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px 10px 8px 30px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--text);
+  outline: none;
+  transition: border-color .15s;
+}
+.search-input:focus { border-color: var(--accent); }
+.search-input::placeholder { color: var(--text3); }
+ 
+/* catalog */
+.catalog-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 10px 16px;
+}
+.catalog-scroll::-webkit-scrollbar { width: 3px; }
+.catalog-scroll::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+ 
+.cat-group-lbl {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 10px 4px 5px;
+}
+ 
+.prod-item {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px 10px;
+  margin-bottom: 4px;
+  cursor: pointer;
+  transition: all .12s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+}
+.prod-item:hover { border-color: var(--accent); background: var(--green-bg); }
+.prod-item.active { border-color: var(--accent); background: var(--green-bg); }
+ 
+.prod-info { flex: 1; min-width: 0; }
+ 
+.prod-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+ 
+.prod-tags {
+  display: flex;
+  gap: 4px;
+  margin-top: 3px;
+  flex-wrap: wrap;
+}
+ 
+.tag {
+  font-family: var(--mono);
+  font-size: 9px;
+  background: var(--surface2);
+  color: var(--text3);
+  border-radius: 3px;
+  padding: 1px 5px;
+}
+ 
+.add-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--border2);
+  background: var(--surface);
+  color: var(--text2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  line-height: 1;
+  transition: all .12s;
+  flex-shrink: 0;
+}
+.add-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--green-bg); }
+ 
+/* ── RIGHT PANEL ── */
+.right {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+ 
+/* ── TRUCK BAR ── */
+.truck-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+ 
+.gauge-cluster {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+ 
+.gauge {
+  text-align: center;
+}
+ 
+.gauge-num {
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1;
+}
+.gauge-lbl {
+  font-size: 10px;
+  color: var(--text3);
+  font-family: var(--mono);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+ 
+.g-ok   { color: var(--green); }
+.g-warn { color: var(--amber); }
+.g-bad  { color: var(--red); }
+.g-dim  { color: var(--text3); }
+ 
+.divider-v {
+  width: 1px;
+  height: 36px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+ 
+.bars-group {
+  flex: 1;
+  min-width: 200px;
+  max-width: 300px;
+}
+ 
+.bar-row {
+  margin-bottom: 7px;
+}
+.bar-row:last-child { margin-bottom: 0; }
+.bar-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 3px;
+}
+.bar-name { font-size: 10px; color: var(--text3); font-family: var(--mono); }
+.bar-val  { font-size: 10px; font-family: var(--mono); font-weight: 500; }
+.bar-track {
+  height: 5px;
+  background: var(--surface2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width .35s ease, background-color .25s;
+}
+ 
+/* utilidad panel */
+.util-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+ 
+.util-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 7px 11px;
+  text-align: center;
+  min-width: 76px;
+  cursor: pointer;
+  transition: all .15s;
+  position: relative;
+}
+.util-box:hover { border-color: var(--border2); }
+.util-box.selected {
+  border-color: var(--accent);
+  background: var(--green-bg);
+}
+ 
+.util-val {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+.util-lbl {
+  font-size: 9px;
+  color: var(--text3);
+  font-family: var(--mono);
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.util-check {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  font-size: 9px;
+  color: var(--green);
+}
+ 
+/* ── LOAD AREA ── */
+.load-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 20px;
+}
+.load-area::-webkit-scrollbar { width: 3px; }
+.load-area::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+ 
+.empty-truck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 180px;
+  color: var(--text3);
+  gap: 10px;
+}
+.empty-icon { font-size: 36px; opacity: .25; }
+.empty-text { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+ 
+/* ── PRODUCT ROW (commercial card) ── */
+.load-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  animation: slideIn .18s ease;
+}
+ 
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+ 
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid var(--border);
+}
+ 
+.card-sku {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  background: var(--surface2);
+  padding: 2px 6px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+ 
+.card-name {
+  font-size: 12px;
+  font-weight: 600;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+ 
+.card-remove {
+  width: 20px;
+  height: 20px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text3);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  transition: all .12s;
+  flex-shrink: 0;
+}
+.card-remove:hover { border-color: var(--red-border); color: var(--red); background: var(--red-bg); }
+ 
+/* card body: 2 sections */
+.card-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+ 
+.card-section {
+  padding: 10px 14px 12px;
+}
+ 
+.card-section:first-child {
+  border-right: 1px solid var(--border);
+}
+ 
+.section-title {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 8px;
+}
+ 
+/* tarimas / cajas section */
+.pallet-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+ 
+.pallet-label {
+  font-size: 11px;
+  color: var(--text2);
+  width: 80px;
+  flex-shrink: 0;
+}
+ 
+.qty-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+ 
+.qty-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+  transition: all .1s;
+}
+.qty-btn:hover { border-color: var(--accent); color: var(--accent); }
+ 
+.qty-num {
+  width: 38px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 13px;
+  text-align: center;
+  padding: 2px;
+  outline: none;
+}
+.qty-num:focus { border-color: var(--accent); }
+ 
+/* cajas/tarima control with STD indicator */
+.cajas-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.std-badge {
+  font-family: var(--mono);
+  font-size: 9px;
+  background: var(--blue-bg);
+  color: var(--blue);
+  border: 1px solid var(--blue-border);
+  border-radius: 10px;
+  padding: 1px 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.mod-badge {
+  font-family: var(--mono);
+  font-size: 9px;
+  background: var(--amber-bg);
+  color: var(--amber);
+  border: 1px solid var(--amber-border);
+  border-radius: 10px;
+  padding: 1px 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+ 
+.mini-stats {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+.mini-stat {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text2);
+}
+.mini-stat strong {
+  color: var(--text);
+  font-weight: 500;
+}
+ 
+/* margin section (commercial) */
+.margin-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+ 
+.floor-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  background: var(--red-bg);
+  border: 1px solid var(--red-border);
+  border-radius: 6px;
+}
+ 
+.floor-label {
+  font-size: 10px;
+  color: var(--red);
+  font-weight: 600;
+  flex: 1;
+}
+ 
+.floor-val {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--red);
+}
+ 
+.floor-sub {
+  font-size: 9px;
+  color: var(--red);
+  opacity: .7;
+}
+ 
+.margin-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+ 
+.margin-slider {
+  flex: 1;
+  height: 4px;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+ 
+.margin-pct {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+  min-width: 38px;
+  text-align: right;
+}
+ 
+.price-results {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+ 
+.price-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 9px;
+  text-align: center;
+}
+ 
+.price-box-val {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+}
+ 
+.price-box-lbl {
+  font-size: 9px;
+  color: var(--text3);
+  font-family: var(--mono);
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+ 
+.costo-input-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+ 
+.costo-field-lbl {
+  font-size: 10px;
+  color: var(--text3);
+  font-family: var(--mono);
+}
+ 
+.costo-input {
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 5px;
+  padding: 5px 8px;
+  color: var(--amber);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  outline: none;
+  width: 100%;
+  text-align: center;
+}
+.costo-input:focus { border-color: var(--amber); }
+ 
+/* ── FOOTER ── */
+.footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 10px 20px;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+ 
+.ft-item { display: flex; flex-direction: column; gap: 1px; }
+.ft-lbl { font-size: 9px; font-family: var(--mono); color: var(--text3); text-transform: uppercase; letter-spacing: .05em; }
+.ft-val { font-family: var(--mono); font-size: 14px; font-weight: 500; }
+ 
+.btn-clear {
+  margin-left: auto;
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-family: var(--sans);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all .12s;
+}
+.btn-clear:hover { border-color: var(--red-border); color: var(--red); }
+ 
+/* ── MODAL for global margin ── */
+.global-margin-bar {
+  background: var(--text);
+  color: #f5f3ef;
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid var(--border);
+}
+ 
+.gm-label {
+  font-size: 11px;
+  color: #a0a0a0;
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+ 
+.gm-slider {
+  flex: 1;
+  max-width: 200px;
+  accent-color: #6ee89a;
+  cursor: pointer;
+}
+ 
+.gm-pct {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: #6ee89a;
+  min-width: 38px;
+}
+ 
+.gm-btn {
+  font-family: var(--sans);
+  font-size: 11px;
+  background: transparent;
+  border: 1px solid #404040;
+  color: #a0a0a0;
+  border-radius: 5px;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: all .12s;
+  white-space: nowrap;
+}
+.gm-btn:hover { border-color: #6ee89a; color: #6ee89a; }
+ 
+/* margin warning */
+.margin-warning {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--red);
+  margin-top: 2px;
+}
+.margin-warning.show { display: flex; }
+ 
+/* Tooltip */
+[data-tip] { position: relative; }
+[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: 120%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: #f5f3ef;
+  font-size: 11px;
+  font-family: var(--mono);
+  padding: 5px 9px;
+  border-radius: 5px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 999;
+}
+ 
+/* ── SCENARIO MODAL ── */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(10,8,6,.55);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+ 
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  width: 520px;
+  max-width: 95vw;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0,0,0,.18);
+}
+ 
+.modal-header {
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+ 
+.modal-title {
+  font-weight: 700;
+  font-size: 15px;
+}
+ 
+.modal-close {
+  width: 26px; height: 26px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .12s;
+}
+.modal-close:hover { border-color: var(--red-border); color: var(--red); }
+ 
+.modal-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+.modal-body::-webkit-scrollbar { width: 3px; }
+.modal-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+ 
+.modal-footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+ 
+/* Save form */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+ 
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+ 
+.form-field.full { grid-column: 1 / -1; }
+ 
+.field-lbl {
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+ 
+.field-input {
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--text);
+  outline: none;
+  transition: border-color .12s;
+}
+.field-input:focus { border-color: var(--accent); }
+ 
+/* Scenario list */
+.scenario-list { display: flex; flex-direction: column; gap: 6px; }
+ 
+.scenario-item {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: border-color .12s;
+  cursor: default;
+}
+.scenario-item:hover { border-color: var(--border2); }
+ 
+.sc-info { flex: 1; min-width: 0; }
+.sc-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.sc-meta { font-size: 11px; font-family: var(--mono); color: var(--text3); margin-top: 2px; }
+ 
+.sc-btn {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  font-family: var(--sans);
+  transition: all .12s;
+  white-space: nowrap;
+}
+.sc-btn:hover { border-color: var(--accent); color: var(--accent); }
+.sc-btn.del:hover { border-color: var(--red-border); color: var(--red); }
+ 
+.empty-scenarios {
+  text-align: center;
+  padding: 24px 0;
+  color: var(--text3);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+ 
+/* Tab switcher inside modal */
+.modal-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  margin: -16px -20px 14px;
+  padding: 0 20px;
+}
+.modal-tab {
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all .12s;
+}
+.modal-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+ 
+/* Action buttons in header */
+.hdr-btn {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid;
+  cursor: pointer;
+  transition: all .12s;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.hdr-btn-save {
+  background: #1a1816;
+  border-color: #3a3530;
+  color: #f5f3ef;
+}
+.hdr-btn-save:hover { background: #2c2720; border-color: #5a5048; }
+ 
+.hdr-btn-xlsx {
+  background: transparent;
+  border-color: #2d7a3e;
+  color: #2d7a3e;
+}
+.hdr-btn-xlsx:hover { background: var(--green-bg); }
+ 
+.hdr-btn-pdf {
+  background: transparent;
+  border-color: #9b1c1c;
+  color: #9b1c1c;
+}
+.hdr-btn-pdf:hover { background: var(--red-bg); }
+ 
+.modal-btn-primary {
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all .12s;
+}
+.modal-btn-primary:hover { background: #145a30; }
+ 
+.modal-btn-secondary {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  font-family: var(--sans);
+  font-size: 12px;
+  padding: 7px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all .12s;
+}
+.modal-btn-secondary:hover { border-color: var(--text2); color: var(--text); }
+ 
+/* Current scenario display in global-margin-bar */
+.current-scenario-chip {
+  font-family: var(--mono);
+  font-size: 11px;
+  background: rgba(110,232,154,.12);
+  border: 1px solid rgba(110,232,154,.3);
+  color: #9de8b8;
+  border-radius: 20px;
+  padding: 3px 10px;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+ 
+/* Price provider pills */
+.prov-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+ 
+<header>
+  <div class="logo">FORM<em>E</em>XA <span style="font-weight:400;font-size:13px;color:#9c9590;margin-left:6px;">SIMULADOR COMERCIAL</span></div>
+  <div class="header-right">
+    <button class="hdr-btn hdr-btn-save" onclick="openModal()">
+      <span>⊞</span> Escenarios
+    </button>
+    <button class="hdr-btn hdr-btn-xlsx" onclick="exportXLSX()">
+      <span>↓</span> Excel
+    </button>
+    <button class="hdr-btn hdr-btn-pdf" onclick="exportPDF()">
+      <span>↓</span> PDF
+    </button>
+    <div class="tc-display" id="tcDisplay">TC: $17.70</div>
+    <div class="status-pill pill-empty" id="statusPill">CAMIÓN VACÍO</div>
+  </div>
+</header>
+ 
+<!-- Global margin bar -->
+<div class="global-margin-bar">
+  <span class="gm-label">MARGEN GLOBAL:</span>
+  <input type="range" class="gm-slider" id="globalMargen" min="1" max="40" value="13" step="1" oninput="applyGlobalMargen(this.value)">
+  <span class="gm-pct" id="globalMargenVal">13%</span>
+  <button class="gm-btn" onclick="applyGlobalMargen(5)">5%</button>
+  <button class="gm-btn" onclick="applyGlobalMargen(10)">10%</button>
+  <button class="gm-btn" onclick="applyGlobalMargen(13)">13%</button>
+  <button class="gm-btn" onclick="applyGlobalMargen(15)">15%</button>
+  <button class="gm-btn" onclick="applyGlobalMargen(20)">20%</button>
+  <span style="margin-left:8px;font-size:11px;color:#606060;font-family:var(--mono);">↑ aplica a todos los SKUs en la carga</span>
+  <div class="current-scenario-chip" id="currentScenarioChip" style="display:none;margin-left:auto;"></div>
+</div>
+ 
+<div class="layout">
+  <!-- LEFT -->
+  <div class="left">
+    <div class="panel-block">
+      <div class="block-title">Parámetros logísticos</div>
+      <div class="params-grid">
+        <div class="param">
+          <div class="param-lbl">Tipo de Cambio</div>
+          <div class="param-row">
+            <input class="param-input" id="tc" type="number" value="17.70" step="0.1" oninput="onParamChange()">
+            <span class="param-unit">MXN</span>
+          </div>
+        </div>
+        <div class="param">
+          <div class="param-lbl">Flete</div>
+          <div class="param-row">
+            <input class="param-input" id="flete" type="number" value="750" step="10" oninput="onParamChange()">
+            <span class="param-unit">USD</span>
+          </div>
+        </div>
+        <div class="param">
+          <div class="param-lbl">Ag. Aduanal MX</div>
+          <div class="param-row">
+            <input class="param-input" id="agmx" type="number" value="5300" step="100" oninput="onParamChange()">
+            <span class="param-unit">MXN</span>
+          </div>
+        </div>
+        <div class="param">
+          <div class="param-lbl">Ag. Aduanal USA</div>
+          <div class="param-row">
+            <input class="param-input" id="agusa" type="number" value="150" step="10" oninput="onParamChange()">
+            <span class="param-unit">USD</span>
+          </div>
+        </div>
+        <div class="param">
+          <div class="param-lbl">In/Out USA</div>
+          <div class="param-row">
+            <input class="param-input" id="iousa" type="number" value="10" step="1" oninput="onParamChange()">
+            <span class="param-unit">USD/tar</span>
+          </div>
+        </div>
+        <div class="param">
+          <div class="param-lbl">In+Out 3PL MX</div>
+          <div class="param-row">
+            <input class="param-input" id="io3pl" type="number" value="110" step="5" oninput="onParamChange()">
+            <span class="param-unit">MXN/tar</span>
+          </div>
+        </div>
+        <div class="param">
+          <div class="param-lbl">Tarima (sin IVA)</div>
+          <div class="param-row">
+            <input class="param-input" id="costotar" type="number" value="160" step="1" oninput="onParamChange()">
+            <span class="param-unit">MXN</span>
+          </div>
+        </div>
+        <div class="param">
+          <div class="param-lbl">Etiqueta</div>
+          <div class="param-row">
+            <input class="param-input" id="etiqueta" type="number" value="1" step="0.5" oninput="onParamChange()">
+            <span class="param-unit">MXN/pza</span>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <div class="panel-block" style="flex-shrink:0;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div class="block-title" style="margin-bottom:0;">Catálogo</div>
+        <button onclick="openCustomModal()" style="font-size:10px;font-family:var(--sans);font-weight:600;background:transparent;border:1px solid var(--border2);border-radius:5px;padding:3px 9px;cursor:pointer;color:var(--text2);transition:all .12s;" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text2)'">+ Producto manual</button>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input class="search-input" id="search" type="text" placeholder="Buscar SKU, nombre, marca..." oninput="renderCatalog(this.value)">
+      </div>
+    </div>
+ 
+    <div class="catalog-scroll" id="catalogList"></div>
+  </div>
+ 
+  <!-- RIGHT -->
+  <div class="right">
+ 
+    <!-- TRUCK BAR -->
+    <div class="truck-bar">
+      <div class="gauge-cluster">
+        <div class="gauge" data-tip="Máx 30 tarimas">
+          <div class="gauge-num g-dim" id="gTar">0</div>
+          <div class="gauge-lbl">Tarimas</div>
+        </div>
+        <div class="divider-v"></div>
+        <div class="gauge" data-tip="Objetivo: 18,500 – 19,800 kg">
+          <div class="gauge-num g-dim" id="gPeso">0</div>
+          <div class="gauge-lbl">KG neto</div>
+        </div>
+        <div class="divider-v"></div>
+        <div class="gauge" data-tip="Total cajas">
+          <div class="gauge-num g-dim" id="gCajas">0</div>
+          <div class="gauge-lbl">Cajas</div>
+        </div>
+      </div>
+ 
+      <div class="divider-v"></div>
+ 
+      <div class="bars-group">
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span class="bar-name">TARIMAS</span>
+            <span class="bar-val" id="bTarVal" style="color:var(--text3)">0 / 30</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="bTar" style="width:0%;background:var(--border2)"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span class="bar-name">PESO</span>
+            <span class="bar-val" id="bPesoVal" style="color:var(--text3)">0 / 20,000 kg</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="bPeso" style="width:0%;background:var(--border2)"></div></div>
+        </div>
+      </div>
+ 
+      <div class="divider-v"></div>
+ 
+      <!-- Utilidad display -->
+      <div>
+        <div style="font-size:9px;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Utilidad estimada</div>
+        <div class="util-row">
+          <div class="util-box" id="uBox1" data-tip="Margen actual promedio">
+            <div class="util-val g-dim" id="uVal1">—</div>
+            <div class="util-lbl">ACTUAL</div>
+          </div>
+          <div class="util-box" id="uBox2" data-tip="Si subes todos a +5%">
+            <div class="util-val g-dim" id="uVal2">—</div>
+            <div class="util-lbl">MÍNIMO</div>
+          </div>
+          <div class="util-box" id="uBox3" data-tip="Si aplicas margen global actual">
+            <div class="util-val g-dim" id="uVal3">—</div>
+            <div class="util-lbl">MÁXIMO</div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- LOAD AREA -->
+    <div class="load-area" id="loadArea">
+      <div class="empty-truck" id="emptyState">
+        <div class="empty-icon">🚛</div>
+        <div class="empty-text">Agrega productos desde el catálogo</div>
+      </div>
+      <div id="loadCards"></div>
+    </div>
+ 
+    <!-- FOOTER -->
+    <div class="footer">
+      <div class="ft-item">
+        <div class="ft-lbl">Logística total</div>
+        <div class="ft-val" id="ftLog" style="color:var(--text3)">$0 USD</div>
+      </div>
+      <div class="ft-item">
+        <div class="ft-lbl">Costo carga (USD)</div>
+        <div class="ft-val" id="ftCosto" style="color:var(--text3)">$0 USD</div>
+      </div>
+      <div class="ft-item">
+        <div class="ft-lbl">Ingreso total</div>
+        <div class="ft-val" id="ftIngreso" style="color:var(--green)">$0 USD</div>
+      </div>
+      <div class="ft-item">
+        <div class="ft-lbl">Utilidad neta</div>
+        <div class="ft-val" id="ftUtilidad" style="color:var(--green)">$0 USD</div>
+      </div>
+      <button class="btn-clear" onclick="clearAll()">✕ Limpiar</button>
+    </div>
+  </div>
+</div>
+ 
+<script>
+// -------------------------------------------------------
+// CATALOG
+// -------------------------------------------------------
+const CAT = [
+  {sku:"DET0004",n:"ARIEL C/DOWNY 1.5KG C/12",g:"DETERGENTE",m:"ARIEL",pz:12,tarStd:50,kgCaja:18},
+  {sku:"DET0005",n:"ARIEL C/DOWNY 750GR C/12",g:"DETERGENTE",m:"ARIEL",pz:12,tarStd:105,kgCaja:9},
+  {sku:"DET0008",n:"ARIEL REGULAR 250GR C/36",g:"DETERGENTE",m:"ARIEL",pz:36,tarStd:105,kgCaja:9},
+  {sku:"DET0009",n:"ARIEL REGULAR 5KG C/4",g:"DETERGENTE",m:"ARIEL",pz:4,tarStd:50,kgCaja:20},
+  {sku:"DET0010",n:"ARIEL REGULAR 500GR C/18",g:"DETERGENTE",m:"ARIEL",pz:18,tarStd:105,kgCaja:9},
+  {sku:"DET0011",n:"ARIEL REGULAR 850GR C/10",g:"DETERGENTE",m:"ARIEL",pz:10,tarStd:105,kgCaja:8.5},
+  {sku:"DET0013",n:"ARIEL REVITACOLOR 500G C/18",g:"DETERGENTE",m:"ARIEL",pz:18,tarStd:105,kgCaja:9},
+  {sku:"DET0014",n:"ARIEL PWD REGBAG 4KG C/4",g:"DETERGENTE",m:"ARIEL",pz:4,tarStd:50,kgCaja:16},
+  {sku:"DET0002",n:"ACE LIQ 2.8LT C/4",g:"DETERGENTE",m:"ACE",pz:4,tarStd:60,kgCaja:11.2},
+  {sku:"DET0003",n:"ACE LIQ 800ML C/9",g:"DETERGENTE",m:"ACE",pz:9,tarStd:90,kgCaja:7.2},
+  {sku:"DET0006",n:"ARIEL REVITCOLOR 2.8LT C/4",g:"DETERGENTE",m:"ARIEL",pz:4,tarStd:60,kgCaja:11.2},
+  {sku:"DET0007",n:"ARIEL REVITCOLOR 800ML C/9",g:"DETERGENTE",m:"ARIEL",pz:9,tarStd:90,kgCaja:7.2},
+  {sku:"DET0033",n:"SALVO LIMON LIQ 640ML C/12",g:"DETERGENTE",m:"SALVO",pz:12,tarStd:90,kgCaja:7.68},
+  {sku:"SUA0001",n:"DOWNY AMANECER 2.8L C/6",g:"SUAVIZANTE",m:"DOWNY",pz:6,tarStd:45,kgCaja:16.8},
+  {sku:"SUA0002",n:"DOWNY AMANECER 730ML C/9",g:"SUAVIZANTE",m:"DOWNY",pz:9,tarStd:90,kgCaja:6.57},
+  {sku:"SUA0003",n:"DOWNY ELEGANCE 2.6LT C/6",g:"SUAVIZANTE",m:"DOWNY",pz:6,tarStd:45,kgCaja:15.6},
+  {sku:"SUA0004",n:"DOWNY ELEGANCE 750ML C/9",g:"SUAVIZANTE",m:"DOWNY",pz:9,tarStd:90,kgCaja:6.75},
+  {sku:"SUA0005",n:"DOWNY FLORAL 2.8LT C/6",g:"SUAVIZANTE",m:"DOWNY",pz:6,tarStd:45,kgCaja:16.8},
+  {sku:"SUA0006",n:"DOWNY FLORAL 360ML C/12",g:"SUAVIZANTE",m:"DOWNY",pz:12,tarStd:90,kgCaja:4.32},
+  {sku:"SUA0007",n:"DOWNY INTENSE FLORAL 730ML C/9",g:"SUAVIZANTE",m:"DOWNY",pz:9,tarStd:90,kgCaja:6.57},
+  {sku:"SUA0008",n:"DOWNY PASSION 2.6LT C/6",g:"SUAVIZANTE",m:"DOWNY",pz:6,tarStd:45,kgCaja:15.6},
+  {sku:"SUA0009",n:"DOWNY PASSION 750ML C/9",g:"SUAVIZANTE",m:"DOWNY",pz:9,tarStd:90,kgCaja:6.75},
+  {sku:"SUA0013",n:"DOWNY SUAVE Y GENTIL 2800ML C/6",g:"SUAVIZANTE",m:"DOWNY",pz:6,tarStd:45,kgCaja:16.8},
+  {sku:"SUA0023",n:"SUAVITEL FRESCA PRIM 450ML C/12",g:"SUAVIZANTE",m:"SUAVITEL",pz:12,tarStd:120,kgCaja:5.4},
+  {sku:"SUA0026",n:"SUAVITEL SOL 450ML C/12",g:"SUAVIZANTE",m:"SUAVITEL",pz:12,tarStd:120,kgCaja:5.4},
+  {sku:"SUA0024",n:"SUAVITEL FRESCA PRIM 850ML C/12",g:"SUAVIZANTE",m:"SUAVITEL",pz:12,tarStd:60,kgCaja:10.2},
+  {sku:"SUA0027",n:"SUAVITEL SOL 850ML C/12",g:"SUAVIZANTE",m:"SUAVITEL",pz:12,tarStd:60,kgCaja:10.2},
+  {sku:"SUA0014",n:"SUAVITEL ANOCHECER 850ML C/12",g:"SUAVIZANTE",m:"SUAVITEL",pz:12,tarStd:75,kgCaja:10.2},
+  {sku:"SUA0019",n:"SUAVITEL CUIDADO DIARIO 8.5LT C/2",g:"SUAVIZANTE",m:"SUAVITEL",pz:2,tarStd:40,kgCaja:17},
+  {sku:"SUA0015",n:"SUAVITEL ANOCHECER COMPLETE 700ML C/12",g:"SUAVIZANTE",m:"SUAVITEL",pz:12,tarStd:90,kgCaja:8.4},
+  {sku:"SUA0018",n:"SUAVITEL COMPLETE PRIVA 700ML C/12",g:"SUAVIZANTE",m:"SUAVITEL",pz:12,tarStd:90,kgCaja:8.4},
+  {sku:"SUA0016",n:"SUAVITEL AQUA COMPLETE 2.8LT C/4",g:"SUAVIZANTE",m:"SUAVITEL",pz:4,tarStd:60,kgCaja:11.2},
+  {sku:"SUA0021",n:"SUAVITEL FRESCA PRIM 2.8LT C/4",g:"SUAVIZANTE",m:"SUAVITEL",pz:4,tarStd:60,kgCaja:11.2},
+  {sku:"SUA0022",n:"SUAVITEL FRESCA PRIM 3LT C/4",g:"SUAVIZANTE",m:"SUAVITEL",pz:4,tarStd:60,kgCaja:12},
+  {sku:"SUA0025",n:"SUAVITEL SOL 3LT C/4",g:"SUAVIZANTE",m:"SUAVITEL",pz:4,tarStd:60,kgCaja:12},
+  {sku:"SUA0028",n:"SUAVITEL SOL COMPLETE 700ML C/12",g:"SUAVIZANTE",m:"SUAVITEL",pz:12,tarStd:90,kgCaja:8.4},
+  {sku:"JLT0001",n:"AXION LIMON 1.4L C/6",g:"LAVATRASTES",m:"AXION",pz:6,tarStd:65,kgCaja:8.4},
+  {sku:"JLT0018",n:"AXION LIMON 2.8L C/4",g:"LAVATRASTES",m:"AXION",pz:4,tarStd:60,kgCaja:11.2},
+  {sku:"JLT0013",n:"AXION LIMON 400ML C/12",g:"LAVATRASTES",m:"AXION",pz:12,tarStd:105,kgCaja:4.8},
+  {sku:"JLT0003",n:"AXION LIMON 640ML C/12",g:"LAVATRASTES",m:"AXION",pz:12,tarStd:90,kgCaja:7.68},
+  {sku:"JLT0005",n:"SALVO LIMON 1.2L C/12",g:"LAVATRASTES",m:"SALVO",pz:12,tarStd:45,kgCaja:14.4},
+  {sku:"JLT0008",n:"SALVO LIMON 1.4L C/9",g:"LAVATRASTES",m:"SALVO",pz:9,tarStd:50,kgCaja:12.6},
+  {sku:"JLT0009",n:"SALVO LIMON 300ML C/12",g:"LAVATRASTES",m:"SALVO",pz:12,tarStd:105,kgCaja:3.6},
+  {sku:"JLT0006",n:"SALVO LIMON 500ML C/10",g:"LAVATRASTES",m:"SALVO",pz:10,tarStd:105,kgCaja:5},
+  {sku:"JLT0010",n:"SALVO LIMON 750ML C/12",g:"LAVATRASTES",m:"SALVO",pz:12,tarStd:90,kgCaja:9},
+  {sku:"JLT0007",n:"SALVO LIMON 900ML C/12",g:"LAVATRASTES",m:"SALVO",pz:12,tarStd:60,kgCaja:10.8},
+  {sku:"JLT0012",n:"SALVO PWR CLEAN 2.6L C/6",g:"LAVATRASTES",m:"SALVO",pz:6,tarStd:60,kgCaja:15.6},
+  {sku:"SHA0001",n:"SAVILE SH ACEITE ARG 700ML C/12",g:"SHAMPOO",m:"SAVILE",pz:12,tarStd:75,kgCaja:8.4},
+  {sku:"ACC0001",n:"SAVILE ACOND COLAG 700ML C/12",g:"ACONDICIONADOR",m:"SAVILE",pz:12,tarStd:75,kgCaja:8.4},
+  {sku:"CRP0001",n:"SEDAL CREMA PEINAR 300ML C/12",g:"CREMA PEINAR",m:"SEDAL",pz:12,tarStd:144,kgCaja:3.6},
+];
+ 
+ 
+// -------------------------------------------------------
+// PRICE DATABASE - FEB 2026
+// -------------------------------------------------------
+const PRICE_DB = {"DET0001":{"nombre":"ACE LIQUIDO 5L C/3 PZS","precios":{"IBARRA":365.4},"precio_min":365.4,"proveedor_min":"IBARRA","mes":"FEB26"},"DET0004":{"nombre":"ARIEL C/DOWNY 1.5 KG C/12 PZS","precios":{"CITY":800.0,"SAHUAYO":864.8,"HEB":948.0,"IBARRA":904.8,"DECASA":901.0},"precio_min":800.0,"proveedor_min":"CITY","mes":"FEB26"},"DET0005":{"nombre":"ARIEL C/DOWNY 750 GR C/12 PZS","precios":{"SAHUAYO":431.63,"MAS_BODEGA":424.0,"IBARRA":451.24},"precio_min":424.0,"proveedor_min":"MAS BODEGA","mes":"FEB26"},"DET0008":{"nombre":"ARIEL REGULAR 250 GR C/36 PZS","precios":{"SAHUAYO":405.78,"IBARRA":431.52,"DECASA":423.0},"precio_min":405.78,"proveedor_min":"SAHUAYO","mes":"FEB26"},"DET0009":{"nombre":"ARIEL REGULAR 5 KG C/4 PZS","precios":{"SAMS":760.0},"precio_min":760.0,"proveedor_min":"SAMS","mes":"FEB26"},"DET0010":{"nombre":"ARIEL REGULAR 500 GR C/18 PZS","precios":{"SAHUAYO":406.2,"MAS_BODEGA":416.0,"IBARRA":429.2,"DECASA":387.0},"precio_min":387.0,"proveedor_min":"DECASA","mes":"FEB26"},"DET0011":{"nombre":"ARIEL REGULAR 850 GR C/10 PZS","precios":{"SAHUAYO":378.5,"MAS_BODEGA":338.0,"DECASA":365.0},"precio_min":338.0,"proveedor_min":"MAS BODEGA","mes":"FEB26"},"DET0021":{"nombre":"ARIEL REGULAR 850 GR C/11 PZS","precios":{"MAS_BODEGA":338.0,"IBARRA":404.84,"DECASA":365.0},"precio_min":338.0,"proveedor_min":"MAS BODEGA","mes":"FEB26"},"DET0012":{"nombre":"ARIEL REVITACOLOR 5 L C/3 PZS","precios":{"CITY":320.0},"precio_min":320.0,"proveedor_min":"CITY","mes":"FEB26"},"DET0013":{"nombre":"ARIEL REVITACOLOR 500 G C/18 PZS","precios":{"SAHUAYO":389.74},"precio_min":389.74,"proveedor_min":"SAHUAYO","mes":"FEB26"},"DET0014":{"nombre":"ARIEL PWD REGBAG 4KG C/4 PZS","precios":{"CITY":681.0,"SAHUAYO":768.96,"HEB":800.0},"precio_min":681.0,"proveedor_min":"CITY","mes":"FEB26"},"DET0040":{"nombre":"BLANCA NIEVES POLVO 1 kg C/18 PZS","precios":{"SAHUAYO":349.22,"MAS_BODEGA":364.0},"precio_min":349.22,"proveedor_min":"SAHUAYO","mes":"FEB26"},"DET0039":{"nombre":"BLANCA NIEVES POLVO 2 kg C/10 PZS","precios":{"SAHUAYO":345.89,"MAS_BODEGA":362.0},"precio_min":345.89,"proveedor_min":"SAHUAYO","mes":"FEB26"},"DET0022":{"nombre":"BLANCA NIEVES POLVO 500 g C/36 PZS","precios":{"SAMS":346.0,"SAHUAYO":349.22,"MAS_BODEGA":362.0},"precio_min":346.0,"proveedor_min":"SAMS","mes":"FEB26"},"SUA0029":{"nombre":"CARISMA 1 L C/12 PZS","precios":{"SAHUAYO":179.82,"MAS_BODEGA":387.3},"precio_min":179.82,"proveedor_min":"SAHUAYO","mes":"FEB26"},"SUA0030":{"nombre":"CARISMA SANDALWOOD 1 L C/12 PZS","precios":{"HEB":396.0},"precio_min":396.0,"proveedor_min":"HEB","mes":"FEB26"},"SUA0001":{"nombre":"DOWNY AMANECER 2.8L C/6 PZS","precios":{"CITY":557.0,"SAHUAYO":626.29,"HEB":690.0,"IBARRA":655.4},"precio_min":557.0,"proveedor_min":"CITY","mes":"FEB26"},"SUA0002":{"nombre":"DOWNY AMANECER 730 ML C/9 PZS S","precios":{"SAHUAYO":218.7,"MAS_BODEGA":227.26,"IBARRA":229.68},"precio_min":218.7,"proveedor_min":"SAHUAYO","mes":"FEB26"},"SUA0003":{"nombre":"DOWNY ELEGANCE 2.6 LT C/6 PZS","precios":{"CITY":557.0,"SAHUAYO":616.81,"MAS_BODEGA":557.35,"HEB":660.0,"IBARRA":655.4,"DECASA":553.0},"precio_min":553.0,"proveedor_min":"DECASA","mes":"FEB26"},"SUA0004":{"nombre":"DOWNY ELEGANCE 750 ML C/9 PZS","precios":{"SAHUAYO":272.7,"MAS_BODEGA":266.02,"HEB":396.0,"IBARRA":285.36,"DECASA":248.0},"precio_min":248.0,"proveedor_min":"DECASA","mes":"FEB26"},"SUA0005":{"nombre":"DOWNY FLORAL 2.8 LT C/6 PZS S","precios":{"CITY":557.0,"SAHUAYO":626.25,"HEB":690.0,"DECASA":553.0},"precio_min":553.0,"proveedor_min":"DECASA","mes":"FEB26"},"SUA0006":{"nombre":"DOWNY FLORAL 360 ML C/12 PZS","precios":{"SAHUAYO":179.93,"MAS_BODEGA":180.25,"IBARRA":187.92},"precio_min":179.93,"proveedor_min":"SAHUAYO","mes":"FEB26"},"SUA0033":{"nombre":"DOWNY FLORAL 800ML C/9 PZS","precios":{"SAHUAYO":268.89,"MAS_BODEGA":227.26,"IBARRA":288.84},"precio_min":227.26,"proveedor_min":"MAS BODEGA","mes":"FEB26"},"SUA0007":{"nombre":"DOWNY INTENSE FLORAL 730 ML C/9 PZS","precios":{"SAHUAYO":219.91,"IBARRA":229.68},"precio_min":219.91,"proveedor_min":"SAHUAYO","mes":"FEB26"},"SUA0008":{"nombre":"DOWNY PASSION 2.6 LT C/6 PZS","precios":{"CITY":536.0,"SAHUAYO":616.81,"MAS_BODEGA":557.35,"HEB":660.0,"IBARRA":658.88,"DECASA":553.0},"precio_min":536.0,"proveedor_min":"CITY","mes":"FEB26"},"SUA0009":{"nombre":"DOWNY PASSION 750 ML C/9 PZS S","precios":{"SAHUAYO":265.74,"MAS_BODEGA":266.02,"HEB":396.0,"IBARRA":285.36,"DECASA":248.0},"precio_min":248.0,"proveedor_min":"DECASA","mes":"FEB26"},"SUA0010":{"nombre":"DOWNY PUREZA SILVESTRE 2.8 LT C/6 PZS","precios":{"CITY":536.0,"SAHUAYO":626.29,"MAS_BODEGA":557.35,"IBARRA":655.4,"DECASA":553.0},"precio_min":536.0,"proveedor_min":"CITY","mes":"FEB26"},"SUA0011":{"nombre":"DOWNY ROMANCE 2.6 LT C/6 PZS","precios":{"SAHUAYO":625.84,"MAS_BODEGA":557.35,"HEB":660.0,"IBARRA":655.4,"DECASA":553.0},"precio_min":553.0,"proveedor_min":"DECASA","mes":"FEB26"},"SUA0012":{"nombre":"DOWNY ROMANCE 750 ML C/9 PZS","precios":{"SAHUAYO":269.09,"MAS_BODEGA":266.02,"HEB":396.0,"IBARRA":285.36,"DECASA":248.0},"precio_min":248.0,"proveedor_min":"DECASA","mes":"FEB26"},"SUA0013":{"nombre":"DOWNY SUAVE Y GENTIL 2800ML C/6PZ S","precios":{"CITY":536.0,"SAHUAYO":626.29,"IBARRA":655.4,"DECASA":553.0},"precio_min":536.0,"proveedor_min":"CITY","mes":"FEB26"},"DET0024":{"nombre":"FOCA LIQUIDO 1 L C/12 PZS","precios":{"SAHUAYO":357.55,"MAS_BODEGA":378.0},"precio_min":357.55,"proveedor_min":"SAHUAYO","mes":"FEB26"},"DET0042":{"nombre":"FOCA LIQUIDO 3.785 L C/4 PZS","precios":{"MAS_BODEGA":452.0},"precio_min":452.0,"proveedor_min":"MAS BODEGA","mes":"FEB26"},"DET0023":{"nombre":"FOCA LIQUIDO 473 mL C/12 PZS","precios":{"SAHUAYO":182.8},"precio_min":182.8,"proveedor_min":"SAHUAYO","mes":"FEB26"},"DET0035":{"nombre":"FOCA POLVO 1 kg C/18 PZS","precios":{"SAMS":367.0,"SAHUAYO":364.08,"MAS_BODEGA":378.0},"precio_min":364.08,"proveedor_min":"SAHUAYO","mes":"FEB26"},"DET0034":{"nombre":"FOCA POLVO 2 kg C/10 PZS","precios":{"MAS_BODEGA":378.0},"precio_min":378.0,"proveedor_min":"MAS BODEGA","mes":"FEB26"},"DET0025":{"nombre":"FOCA POLVO 5 kg C/4 PZS","precios":{"SAHUAYO":726.82,"MAS_BODEGA":730.0},"precio_min":726.82,"proveedor_min":"SAHUAYO","mes":"FEB26"},"DET0036":{"nombre":"FOCA POLVO 500 g C/36 PZS","precios":{"SAMS":367.0,"SAHUAYO":365.86,"MAS_BODEGA":378.0},"precio_min":365.86,"proveedor_min":"SAHUAYO","mes":"FEB26"},"JLT0001":{"nombre":"JAB LIQ AXION LIMON 1.4L C/6 PZS","precios":{"SAHUAYO":287.88,"MAS_BODEGA":325.0,"HEB":449.0,"IBARRA":342.2,"DECASA":343.0},"precio_min":287.88,"proveedor_min":"SAHUAYO","mes":"FEB26"},"JLT0002":{"nombre":"JAB LIQ AXION LIMON 400 ML C/15","precios":{"SAHUAYO":230.26,"MAS_BODEGA":231.66,"IBARRA":277.24,"DECASA":235.0},"precio_min":230.26,"proveedor_min":"SAHUAYO","mes":"FEB26"},"JLT0013":{"nombre":"JAB LIQ AXION LIMON 400ML C/12 PZS","precios":{"SAHUAYO":230.26,"MAS_BODEGA":231.66,"IBARRA":277.24,"DECASA":235.0},"precio_min":230.26,"proveedor_min":"SAHUAYO","mes":"FEB26"},"JLT0003":{"nombre":"JAB LIQ AXION LIMON 640ML C/12 PZS","precios":{"SAHUAYO":297.8,"MAS_BODEGA":338.0,"HEB":466.0,"IBARRA":357.28,"DECASA":336.0},"precio_min":297.8,"proveedor_min":"SAHUAYO","mes":"FEB26"},"JLT0004":{"nombre":"JAB LIQ AXION LIMON 900ML C/12 PZS","precios":{"SAHUAYO":511.35,"MAS_BODEGA":525.55,"HEB":658.0,"IBARRA":589.28,"DECASA":521.0},"precio_min":511.35,"proveedor_min":"SAHUAYO","mes":"FEB26"},"JLT0005":{"nombre":"JAB LIQ SALVO LIMON 1.2L C/12 PZS","precios":{"SAHUAYO":781.49,"HEB":898.0,"IBARRA":902.48},"precio_min":781.49,"proveedor_min":"SAHUAYO","mes":"FEB26"},"JLT0008":{"nombre":"JAB LIQ SALVO LIMON 1.4L C/9 PZS","precios":{"HEB":764.0},"precio_min":764.0,"proveedor_min":"HEB","mes":"FEB26"},"JLT0009":{"nombre":"JAB LIQ SALVO LIMON 300 ML C/12 PZS","precios":{"SAHUAYO":209.59,"MAS_BODEGA":210.3,"HEB":378.0,"IBARRA":218.08,"DECASA":190.0},"precio_min":190.0,"proveedor_min":"DECASA","mes":"FEB26"},"JLT0015":{"nombre":"JAB LIQ SALVO LIMON 300 ML C/14 PZS","precios":{"MAS_BODEGA":210.3,"IBARRA":218.08},"precio_min":210.3,"proveedor_min":"MAS BODEGA","mes":"FEB26"},"JLT0006":{"nombre":"JAB LIQ SALVO LIMON 500ML C/10 PZS","precios":{"SAHUAYO":281.46,"MAS_BODEGA":245.0,"HEB":580.0,"IBARRA":279.56},"precio_min":245.0,"proveedor_min":"MAS BODEGA","mes":"FEB26"},"JLT0010":{"nombre":"JAB LIQ SALVO LIMON 750ML C/12 PZS","precios":{"SAHUAYO":539.33,"MAS_BODEGA":544.57,"HEB":810.0},"precio_min":539.33,"proveedor_min":"SAHUAYO","mes":"FEB26"},"JLT0007":{"nombre":"JAB LIQ SALVO LIMON 900 ML C/12 PZS S","precios":{"SAHUAYO":643.77,"MAS_BODEGA":670.0,"HEB":708.0,"IBARRA":675.12,"DECASA":549.0},"precio_min":549.0,"proveedor_min":"DECASA","mes":"FEB26"},"JLT0011":{"nombre":"JAB LIQ SALVO PWR CLEAN 1.2L C/12 PZS","precios":{"HEB":898.0},"precio_min":898.0,"proveedor_min":"HEB","mes":"FEB26"},"JLT0012":{"nombre":"JAB LIQ SALVO PWR CLEAN 2.6L C/6 PZS","precios":{"CITY":675.0,"MAS_BODEGA":750.0,"HEB":810.0},"precio_min":675.0,"proveedor_min":"CITY","mes":"FEB26"},"JLT0014":{"nombre":"JAB POLVO AXION LIMON 500 G C/24 PZS","precios":{"SAHUAYO":646.7,"IBARRA":685.56},"precio_min":646.7,"proveedor_min":"SAHUAYO","mes":"FEB26"},"JLT0016":{"nombre":"JAB POLVO AXION LIMON 720G C/18 PZS","precios":{"SAHUAYO":561.9,"MAS_BODEGA":638.5,"HEB":700.0,"IBARRA":606.68,"DECASA":651.0},"precio_min":561.9,"proveedor_min":"SAHUAYO","mes":"FEB26"},"JAB0001":{"nombre":"JAB ZOTE BLANCO 400 g C/25 PZS","precios":{"SAMS":520.0,"SAHUAYO":521.06,"MAS_BODEGA":540.0,"HEB":575.0},"precio_min":520.0,"proveedor_min":"SAMS","mes":"FEB26"},"JAB0002":{"nombre":"JAB ZOTE LIQ PINK 1 L C/12 PZS","precios":{"SAHUAYO":449.35,"MAS_BODEGA":479.74,"HEB":504.0},"precio_min":449.35,"proveedor_min":"SAHUAYO","mes":"FEB26"},"JAB0003":{"nombre":"JAB ZOTE LIQ WHITE 1 L C/12 PZS","precios":{"SAHUAYO":449.35,"MAS_BODEGA":479.74,"HEB":504.0},"precio_min":449.35,"proveedor_min":"SAHUAYO","mes":"FEB26"},"JAB0005":{"nombre":"JAB ZOTE ROSA 200 g C/50 PZS","precios":{"SAHUAYO":521.06,"MAS_BODEGA":540.0,"HEB":650.0},"precio_min":521.06,"proveedor_min":"SAHUAYO","mes":"FEB26"},"JAB0004":{"nombre":"JAB ZOTE ROSA 400 g C/25 PZS","precios":{"SAHUAYO":521.06,"MAS_BODEGA":540.0,"HEB":575.0},"precio_min":521.06,"proveedor_min":"SAHUAYO","mes":"FEB26"},"DET0002":{"nombre":"LIQ ACE UNO P TODO 2.8LT C/4 PZS","precios":{"SAHUAYO":404.75,"MAS_BODEGA":398.97,"HEB":460.0,"DECASA":388.0},"precio_min":388.0,"proveedor_min":"DECASA","mes":"FEB26"},"DET0003":{"nombre":"LIQ ACE UNO P TODO 800ML C/9 PZS","precios":{"SAHUAYO":245.95,"MAS_BODEGA":245.08,"IBARRA":257.52,"DECASA":237.0},"precio_min":237.0,"proveedor_min":"DECASA","mes":"FEB26"},"DET0006":{"nombre":"LIQ ARIEL REVITCOLOR 2.8LT C/4 PZS S","precios":{"CITY":421.0,"SAHUAYO":482.24,"MAS_BODEGA":477.98,"HEB":540.0,"IBARRA":504.6},"precio_min":421.0,"proveedor_min":"CITY","mes":"FEB26"},"DET0007":{"nombre":"LIQ ARIEL REVITCOLOR 800ML C/9 PZS S","precios":{"SAHUAYO":271.96,"MAS_BODEGA":272.48,"HEB":261.0,"IBARRA":285.36,"DECASA":264.0},"precio_min":261.0,"proveedor_min":"HEB","mes":"FEB26"},"DET0015":{"nombre":"LIQ PERSIL CLR 3 LT C/6 PZS S","precios":{"HEB":870.0},"precio_min":870.0,"proveedor_min":"HEB","mes":"FEB26"},"DET0016":{"nombre":"LIQ PERSIL CLR 4.65 LT C/4 PZS S","precios":{"DECASA":740.0},"precio_min":740.0,"proveedor_min":"DECASA","mes":"FEB26"},"DET0017":{"nombre":"LIQ PERSIL CLR 6.64 LT C/3 PZS S","precios":{"DECASA":765.0},"precio_min":765.0,"proveedor_min":"DECASA","mes":"FEB26"},"DET0019":{"nombre":"LIQ PERSIL REGULAR 4.65 LT C/4 PZS S","precios":{"HEB":740.0,"DECASA":740.0},"precio_min":740.0,"proveedor_min":"HEB","mes":"FEB26"},"DET0020":{"nombre":"LIQ PERSIL REGULAR 6.64 LT C/3 PZS S","precios":{"HEB":897.0,"DECASA":765.0},"precio_min":765.0,"proveedor_min":"DECASA","mes":"FEB26"},"DET0028":{"nombre":"ROMA LIQUIDO 1 G C/4 PZS","precios":{"SAHUAYO":382.44,"MAS_BODEGA":395.0},"precio_min":382.44,"proveedor_min":"SAHUAYO","mes":"FEB26"},"DET0026":{"nombre":"ROMA LIQUIDO 1 L C/12 PZS","precios":{"SAHUAYO":336.96},"precio_min":336.96,"proveedor_min":"SAHUAYO","mes":"FEB26"},"DET0031":{"nombre":"ROMA POLVO 1 kg C/18 PZS","precios":{"SAHUAYO":355.41},"precio_min":355.41,"proveedor_min":"SAHUAYO","mes":"FEB26"},"DET0029":{"nombre":"ROMA POLVO 250 g C/72 PZS","precios":{"SAHUAYO":359.58,"MAS_BODEGA":370.0},"precio_min":359.58,"proveedor_min":"SAHUAYO","mes":"FEB26"},"DET0038":{"nombre":"ROMA POLVO 500 g C/20 PZS","precios":{"SAMS":359.0},"precio_min":359.0,"proveedor_min":"SAMS","mes":"FEB26"},"DET0033":{"nombre":"SALVO LIMON LIQUIDO 640 ML C/12","precios":{"SAHUAYO":361.35,"MAS_BODEGA":372.59,"IBARRA":377.0,"DECASA":351.0},"precio_min":351.0,"proveedor_min":"DECASA","mes":"FEB26"},"ACC0002":{"nombre":"SAVILE AC ALM VIT Y SAB 700ML C/12 PZS","precios":{"SAHUAYO":539.19,"IBARRA":571.88},"precio_min":539.19,"proveedor_min":"SAHUAYO","mes":"FEB26"},"ACC0001":{"nombre":"SAVILE AC COLAG Y SAB 700ML C/12 PZS","precios":{"SAHUAYO":542.19,"IBARRA":571.88},"precio_min":542.19,"proveedor_min":"SAHUAYO","mes":"FEB26"},"SHA0001":{"nombre":"SAVILE SH ACEI DE ARG 700ML C/12 PZS","precios":{"IBARRA":569.56,"DECASA":414.0},"precio_min":414.0,"proveedor_min":"DECASA","mes":"FEB26"},"SHA0002":{"nombre":"SAVILE SH ACEI DE COCO 700ML C/12 PZS","precios":{"SAHUAYO":723.92,"IBARRA":569.56,"DECASA":414.0},"precio_min":414.0,"proveedor_min":"DECASA","mes":"FEB26"},"SHA0003":{"nombre":"SAVILE SH AGUACATE 2EN1 700ML C/12 PZS","precios":{"SAHUAYO":535.89,"IBARRA":569.56,"DECASA":414.0},"precio_min":414.0,"proveedor_min":"DECASA","mes":"FEB26"},"SHA0004":{"nombre":"SAVILE SH ALMENDRA 700ML C/12 PZS","precios":{"SAHUAYO":590.03,"IBARRA":569.56,"DECASA":414.0},"precio_min":414.0,"proveedor_min":"DECASA","mes":"FEB26"},"SHA0005":{"nombre":"SAVILE SH BIOTINA 700ML C/12 PZS","precios":{"MAS_BODEGA":541.0,"IBARRA":569.56,"DECASA":414.0},"precio_min":414.0,"proveedor_min":"DECASA","mes":"FEB26"},"SHA0006":{"nombre":"SAVILE SH CELULAS MADRE 700ML C/12 PZS","precios":{"SAHUAYO":536.58,"IBARRA":569.56,"DECASA":414.0},"precio_min":414.0,"proveedor_min":"DECASA","mes":"FEB26"},"SHA0007":{"nombre":"SAVILE SH CHILE 2EN1 700ML C/12 PZS","precios":{"MAS_BODEGA":541.0,"IBARRA":569.56,"DECASA":414.0},"precio_min":414.0,"proveedor_min":"DECASA","mes":"FEB26"},"SHA0008":{"nombre":"SAVILE SH COLAGENO 700ML C/12 PZS","precios":{"MAS_BODEGA":541.0,"IBARRA":569.56,"DECASA":414.0},"precio_min":414.0,"proveedor_min":"DECASA","mes":"FEB26"},"SHA0009":{"nombre":"SAVILE SH LISO DESLU KERA 700ML C/12 PZS","precios":{"MAS_BODEGA":541.0,"IBARRA":569.56,"DECASA":414.0},"precio_min":414.0,"proveedor_min":"DECASA","mes":"FEB26"},"SHA0010":{"nombre":"SAVILE SH MIEL 2EN1 700ML C/12 PZS","precios":{"MAS_BODEGA":541.0,"IBARRA":569.56,"DECASA":414.0},"precio_min":414.0,"proveedor_min":"DECASA","mes":"FEB26"},"SHA0011":{"nombre":"SAVILE SH NOPAL 2EN1 700ML C/12 PZS","precios":{"IBARRA":569.56,"DECASA":414.0},"precio_min":414.0,"proveedor_min":"DECASA","mes":"FEB26"},"CRP0001":{"nombre":"SEDAL CREMA P ANTINUDOS 300ML C/12 PZS","precios":{"IBARRA":680.92,"DECASA":537.0},"precio_min":537.0,"proveedor_min":"DECASA","mes":"FEB26"},"CRP0002":{"nombre":"SEDAL CREMA P LISO PERF 300ML C/12 PZS","precios":{"DECASA":537.0},"precio_min":537.0,"proveedor_min":"DECASA","mes":"FEB26"},"CRP0003":{"nombre":"SEDAL CREMA P REST INST 300ML C/12 PZS","precios":{"DECASA":537.0},"precio_min":537.0,"proveedor_min":"DECASA","mes":"FEB26"},"CRP0004":{"nombre":"SEDAL CREMA P RIZOS DEF 300ML C/12 PZS","precios":{"MAS_BODEGA":650.94,"IBARRA":680.92,"DECASA":537.0},"precio_min":537.0,"proveedor_min":"DECASA","mes":"FEB26"},"SHA0012":{"nombre":"SEDAL SH CERAMIDAS 300ML C/12 PZS","precios":{"IBARRA":457.04,"DECASA":414.0},"precio_min":414.0,"proveedor_min":"DECASA","mes":"FEB26"},"SHA0013":{"nombre":"SEDAL SH LISO PERFECTO 300ML C/12 PZS","precios":{"DECASA":414.0},"precio_min":414.0,"proveedor_min":"DECASA","mes":"FEB26"},"SUA0014":{"nombre":"SUAVITEL ANOCH 850 ML C/12 PZS S","precios":{"SAHUAYO":270.0,"MAS_BODEGA":271.53,"IBARRA":330.6,"DECASA":262.0},"precio_min":262.0,"proveedor_min":"DECASA","mes":"FEB26"},"SUA0015":{"nombre":"SUAVITEL ANOCHCOMPLETE 700 ML C/12 PZS S","precios":{"SAHUAYO":270.69,"MAS_BODEGA":272.55,"HEB":370.0,"IBARRA":325.38,"DECASA":262.0},"precio_min":262.0,"proveedor_min":"DECASA","mes":"FEB26"},"SUA0016":{"nombre":"SUAVITEL AQUA COMPLETE 2.8 LT C/4 PZS S","precios":{"SAHUAYO":421.91,"IBARRA":473.28},"precio_min":421.91,"proveedor_min":"SAHUAYO","mes":"FEB26"},"SUA0017":{"nombre":"SUAVITEL BABY ANTIBAC 850 ML C/12 PZS S","precios":{"SAHUAYO":270.0,"MAS_BODEGA":271.53,"HEB":394.0,"IBARRA":330.6,"DECASA":262.0},"precio_min":262.0,"proveedor_min":"DECASA","mes":"FEB26"},"SUA0018":{"nombre":"SUAVITEL COMPLETE PRIVA 700 ML C/12 PZS","precios":{"SAHUAYO":270.69,"MAS_BODEGA":272.55,"HEB":370.0,"IBARRA":325.96,"DECASA":262.0},"precio_min":262.0,"proveedor_min":"DECASA","mes":"FEB26"},"SUA0020":{"nombre":"SUAVITEL CUI SUP MANZANA 740 ML C/16 PZS","precios":{"IBARRA":242.44,"DECASA":262.0},"precio_min":242.44,"proveedor_min":"IBARRA","mes":"FEB26"},"SUA0019":{"nombre":"SUAVITEL CUIDADO DIARIO 8.5 LT C/2 PZS S","precios":{"CITY":160.0,"SAMS":166.0},"precio_min":160.0,"proveedor_min":"CITY","mes":"FEB26"},"SUA0021":{"nombre":"SUAVITEL FRESCA PRIM 2.8 LT C/4 PZS S","precios":{"SAHUAYO":424.19,"IBARRA":445.44},"precio_min":424.19,"proveedor_min":"SAHUAYO","mes":"FEB26"},"SUA0022":{"nombre":"SUAVITEL FRESCA PRIM 3 LT C/4 PZS S","precios":{"SAHUAYO":377.85,"MAS_BODEGA":425.0,"IBARRA":452.4},"precio_min":377.85,"proveedor_min":"SAHUAYO","mes":"FEB26"},"SUA0023":{"nombre":"SUAVITEL FRESCA PRIM 450 ML C/12 PZS","precios":{"SAHUAYO":170.33,"MAS_BODEGA":180.0,"IBARRA":204.16,"DECASA":178.0},"precio_min":170.33,"proveedor_min":"SAHUAYO","mes":"FEB26"},"SUA0024":{"nombre":"SUAVITEL FRESCA PRIM 850 ML C/12 PZS S","precios":{"SAHUAYO":270.0,"MAS_BODEGA":271.53,"HEB":394.0,"IBARRA":324.8,"DECASA":262.0},"precio_min":262.0,"proveedor_min":"DECASA","mes":"FEB26"},"SUA0025":{"nombre":"SUAVITEL SOL 3 LT C/4 PZS S","precios":{"SAHUAYO":377.79,"MAS_BODEGA":425.0,"IBARRA":452.4},"precio_min":377.79,"proveedor_min":"SAHUAYO","mes":"FEB26"},"SUA0026":{"nombre":"SUAVITEL SOL 450 ML C/12 PZS S","precios":{"SAHUAYO":170.33,"MAS_BODEGA":180.0,"IBARRA":204.16,"DECASA":178.0},"precio_min":170.33,"proveedor_min":"SAHUAYO","mes":"FEB26"},"SUA0027":{"nombre":"SUAVITEL SOL 850 ML C/12 PZS S","precios":{"SAHUAYO":270.0,"MAS_BODEGA":271.53,"HEB":394.0,"IBARRA":330.6,"DECASA":262.0},"precio_min":262.0,"proveedor_min":"DECASA","mes":"FEB26"},"SUA0028":{"nombre":"SUAVITEL SOL COMPLETE 700 ML C/12 PZS S","precios":{"SAHUAYO":270.69,"MAS_BODEGA":272.55,"HEB":370.0,"IBARRA":325.96,"DECASA":262.0},"precio_min":262.0,"proveedor_min":"DECASA","mes":"FEB26"}};
+// -------------------------------------------------------
+// STATE
+// -------------------------------------------------------
+const IVA = 0.16;
+const ETIQ_DEFAULT = 1; // MXN/pieza
+let load = {}; // sku -> { tarimas, cajasTar, costoIVA, margen }
+ 
+function p(id) { return parseFloat(document.getElementById(id).value) || 0; }
+ 
+// -------------------------------------------------------
+// CALCULATIONS
+// -------------------------------------------------------
+function calcLogistica(tarimas) {
+  const TC = p('tc'), flete = p('flete'), agmx = p('agmx'), agusa = p('agusa');
+  const iousa = p('iousa'), io3pl = p('io3pl'), costotar = p('costotar');
+  return (
+    (tarimas * costotar * 1.16 / TC) +  // tarimas con IVA
+    flete +
+    (agmx / TC) +
+    agusa +
+    (tarimas * iousa) +
+    (tarimas * io3pl / TC)
+  );
+}
+ 
+function calcRow(sku) {
+  const prod = CAT.find(x => x.sku === sku);
+  const st = load[sku];
+  const TC = p('tc');
+  const etiqPrecio = p('etiqueta');
+ 
+  const cajas = st.cajasTar * st.tarimas;
+  const pesoTotal = cajas * prod.kgCaja;
+  const costoSinIVA = st.costoIVA / (1 + IVA);
+  const etiqCaja = prod.pz * etiqPrecio;
+  const costoNeto = costoSinIVA + etiqCaja; // costo real por caja
+ 
+  // Precio piso = costo neto por caja en USD (sin logistica - se muestra aparte)
+  const pisoUSD = costoNeto / TC;
+ 
+  // Precio venta con margen aplicado
+  const pvpMXN = costoNeto * (1 + st.margen / 100);
+  const pvpUSD = pvpMXN / TC;
+ 
+  return { prod, cajas, pesoTotal, costoNeto, costoSinIVA, etiqCaja, pisoUSD, pvpMXN, pvpUSD };
+}
+ 
+function calcTotals() {
+  const skus = Object.keys(load);
+  let totalTar = 0, totalCajas = 0, totalPeso = 0;
+  let ingresoUSD = 0, costoTotalUSD = 0;
+ 
+  skus.forEach(sku => {
+    const r = calcRow(sku);
+    totalTar   += load[sku].tarimas;
+    totalCajas += r.cajas;
+    totalPeso  += r.pesoTotal;
+    ingresoUSD += r.pvpUSD * r.cajas;
+    costoTotalUSD += (r.costoNeto * r.cajas) / p('tc');
+  });
+ 
+  const logistica = skus.length > 0 ? calcLogistica(totalTar) : 0;
+  const utilidad = ingresoUSD - costoTotalUSD - logistica;
+ 
+  return { totalTar, totalCajas, totalPeso, ingresoUSD, costoTotalUSD, logistica, utilidad };
+}
+ 
+// -------------------------------------------------------
+// RENDER CATALOG
+// -------------------------------------------------------
+function renderCatalog(q = '') {
+  const list = document.getElementById('catalogList');
+  const f = q.toLowerCase();
+  const filtered = CAT.filter(p =>
+    !f || p.n.toLowerCase().includes(f) || p.sku.toLowerCase().includes(f) || p.m.toLowerCase().includes(f)
+  );
+  const groups = {};
+  filtered.forEach(p => { (groups[p.g] = groups[p.g] || []).push(p); });
+ 
+  list.innerHTML = '';
+  Object.entries(groups).forEach(([g, prods]) => {
+    const gl = document.createElement('div');
+    gl.className = 'cat-group-lbl';
+    gl.textContent = g;
+    list.appendChild(gl);
+    prods.forEach(prod => {
+      const inLoad = !!load[prod.sku];
+      const el = document.createElement('div');
+      el.className = 'prod-item' + (inLoad ? ' active' : '');
+      el.innerHTML = `
+        <div class="prod-info">
+          <div class="prod-name">${prod.n}</div>
+          <div class="prod-tags">
+            <span class="tag">${prod.sku}</span>
+            <span class="tag">${prod.tarStd} cajas/tar</span>
+            <span class="tag">${prod.kgCaja}kg/caja</span>
+          </div>
+        </div>
+        <button class="add-btn" onclick="addSKU('${prod.sku}',event)">+</button>
+      `;
+      list.appendChild(el);
+    });
+  });
+}
+ 
+// -------------------------------------------------------
+// LOAD MANAGEMENT
+// -------------------------------------------------------
+function addSKU(sku, e) {
+  e.stopPropagation();
+  if (!load[sku]) {
+    const prod = CAT.find(x => x.sku === sku);
+    const gm = parseInt(document.getElementById('globalMargen').value);
+    const db = PRICE_DB[sku];
+    const costoIVA = db && db.precio_min && db.precio_min > 0 ? db.precio_min : 0;
+    const proveedor = db && db.proveedor_min ? db.proveedor_min : null;
+    load[sku] = { tarimas: 1, cajasTar: prod.tarStd, costoIVA, proveedor, margen: gm };
+  } else {
+    load[sku].tarimas += 1;
+  }
+  render();
+}
+ 
+function removeSKU(sku) {
+  delete load[sku];
+  render();
+}
+ 
+function setTarimas(sku, val) {
+  const v = parseInt(val) || 0;
+  if (v <= 0) { removeSKU(sku); return; }
+  load[sku].tarimas = v;
+  render();
+}
+ 
+function setCajasTar(sku, val) {
+  const v = parseInt(val) || 1;
+  load[sku].cajasTar = Math.max(1, v);
+  renderCardOnly(sku);
+  renderGauges();
+  renderFooter();
+}
+ 
+function setCosto(sku, val, prov) {
+  load[sku].costoIVA = parseFloat(val) || 0;
+  if (prov !== undefined) load[sku].proveedor = prov;
+  renderCardOnly(sku);
+  renderGauges();
+  renderFooter();
+}
+ 
+function selectProveedor(sku, prov, precio) {
+  load[sku].costoIVA = parseFloat(precio) || 0;
+  load[sku].proveedor = prov;
+  renderCardOnly(sku);
+  renderGauges();
+  renderFooter();
+}
+ 
+function setMargen(sku, val) {
+  const v = Math.max(0, parseFloat(val) || 0);
+  load[sku].margen = v;
+  renderCardOnly(sku);
+  renderGauges();
+  renderFooter();
+}
+ 
+function applyGlobalMargen(val) {
+  const v = parseFloat(val);
+  document.getElementById('globalMargen').value = v;
+  document.getElementById('globalMargenVal').textContent = v + '%';
+  Object.keys(load).forEach(sku => { load[sku].margen = v; });
+  render();
+}
+ 
+function clearAll() {
+  load = {};
+  render();
+}
+ 
+ 
+// -------------------------------------------------------
+// PRICE SECTION BUILDER
+// -------------------------------------------------------
+function buildPrecioSection(sku, st) {
+  const db = PRICE_DB[sku];
+  const hasRef = db && db.precio_min && db.precio_min > 0;
+  const refPrecio = hasRef ? db.precio_min : null;
+ 
+  // Auto-fill costoIVA with ref price on first load (if not set yet)
+  const displayVal = st.costoIVA > 0 ? st.costoIVA : (refPrecio || '');
+ 
+  const refBadge = hasRef
+    ? '<div style="display:flex;align-items:center;gap:6px;padding:5px 9px;background:#f0ede8;border:1px solid #e2ddd6;border-radius:6px;margin-bottom:6px;">'
+      + '<span style="font-size:10px;color:#6b6560;font-family:var(--mono);">Ref. FEB26:</span>'
+      + '<span style="font-family:var(--mono);font-size:13px;font-weight:700;color:#1a1816;">$' + refPrecio.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2}) + '</span>'
+      + '<span style="font-size:10px;color:#9c9590;font-family:var(--mono);">MXN c/IVA</span>'
+      + '<button onclick="setCosto(\'' + sku + '\',' + refPrecio + ');document.getElementById(\'ci-' + sku + '\').value=' + refPrecio + '" '
+      + 'style="margin-left:auto;font-size:10px;font-family:var(--mono);background:transparent;border:1px solid #ccc8c0;border-radius:4px;padding:1px 7px;cursor:pointer;color:#6b6560;" '
+      + 'title="Usar precio de referencia">usar</button>'
+      + '</div>'
+    : '<div style="font-size:10px;color:#9c9590;font-family:var(--mono);margin-bottom:6px;">Sin referencia FEB26</div>';
+ 
+  return '<div style="margin-bottom:8px;">'
+    + '<div class="costo-field-lbl" style="margin-bottom:5px;">Costo de compra c/IVA (MXN/caja)</div>'
+    + refBadge
+    + '<input id="ci-' + sku + '" class="costo-input" type="number" value="' + displayVal + '"'
+    + ' placeholder="Ingresa tu precio de compra..."'
+    + ' onchange="setCosto(\'' + sku + '\',this.value)" step="0.5">'
+    + '</div>';
+}
+ 
+ 
+// -------------------------------------------------------
+// RENDER ALL
+// -------------------------------------------------------
+function render() {
+  renderCards();
+  renderGauges();
+  renderFooter();
+  renderCatalog(document.getElementById('search').value);
+}
+ 
+function renderCardOnly(sku) {
+  const el = document.getElementById('card-' + sku);
+  if (!el) return;
+  const html = buildCardHTML(sku);
+  el.outerHTML = html;
+  // Re-attach is automatic since we replaced the DOM node
+}
+ 
+function buildCardHTML(sku) {
+  const prod = CAT.find(x => x.sku === sku);
+  const st = load[sku];
+  if (!prod || !st) return '';
+ 
+  const r = calcRow(sku);
+  const isStd = st.cajasTar === prod.tarStd;
+  const isBelowFloor = st.costoIVA > 0 && r.pvpUSD < r.pisoUSD;
+  const pvpColor = isBelowFloor ? 'var(--red)' : (r.pvpUSD > r.pisoUSD * 1.01 ? 'var(--green)' : 'var(--amber)');
+  const stdLabel = isStd ? 'STD ' + prod.tarStd : 'STD ' + prod.tarStd;
+  const stdClass = isStd ? 'std-badge' : 'mod-badge';
+ 
+  // Price / floor / margin section - built with string concat to avoid nested backticks
+  let precioSection = buildPrecioSection(sku, st);
+ 
+  let floorAndMargin = '';
+  if (st.costoIVA > 0) {
+    const warnHTML = isBelowFloor
+      ? '<div class="margin-warning show" style="color:var(--red);">⚠ precio por debajo del piso</div>'
+      : '';
+    floorAndMargin =
+      '<div class="floor-line" style="margin-top:8px;">'
+      + '<div>'
+      + '<div class="floor-label">🔻 PRECIO PISO</div>'
+      + '<div class="floor-sub">costo producto + etiqueta ÷ TC</div>'
+      + '</div>'
+      + '<div class="floor-val">$' + r.pisoUSD.toFixed(2) + ' USD</div>'
+      + '</div>'
+ 
+      + '<div style="margin-top:8px;">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">'
+      + '<span style="font-size:10px;color:var(--text3);font-family:var(--mono);">MARGEN</span>'
+      + '<span class="margin-pct" id="mpct-' + sku + '">' + st.margen + '%</span>'
+      + '</div>'
+      + '<div class="margin-slider-row">'
+      + '<input type="range" class="margin-slider" min="0" max="40" step="1"'
+      + ' value="' + st.margen + '"'
+      + ' oninput="setMargen(\'' + sku + '\',this.value);document.getElementById(\'mpct-' + sku + '\').textContent=this.value+\'%\'">'
+      + '</div>'
+      + warnHTML
+      + '</div>'
+ 
+      + '<div class="price-results" style="margin-top:8px;">'
+      + '<div class="price-box">'
+      + '<div class="price-box-val" style="color:' + pvpColor + '">$' + r.pvpUSD.toFixed(2) + '</div>'
+      + '<div class="price-box-lbl">PV USD/caja</div>'
+      + '</div>'
+      + '<div class="price-box">'
+      + '<div class="price-box-val" style="color:var(--text2)">' + r.pvpMXN.toFixed(2) + '</div>'
+      + '<div class="price-box-lbl">PV MXN/caja</div>'
+      + '</div>'
+      + '</div>';
+  } else {
+    floorAndMargin =
+      '<div style="font-size:11px;color:var(--text3);font-family:var(--mono);padding:8px 0;">'
+      + 'Selecciona un proveedor para ver precio piso y margen'
+      + '</div>';
+  }
+ 
+  return '<div class="load-card" id="card-' + sku + '">'
+ 
+    // Header
+    + '<div class="card-header">'
+    + '<span class="card-sku">' + sku + '</span>'
+    + '<span class="card-name">' + prod.n + '</span>'
+    + '<button class="card-remove" onclick="removeSKU(\'' + sku + '\')">✕</button>'
+    + '</div>'
+ 
+    // Body
+    + '<div class="card-body">'
+ 
+    // LEFT: Carga
+    + '<div class="card-section">'
+    + '<div class="section-title">Carga</div>'
+ 
+    + '<div class="pallet-row">'
+    + '<div class="pallet-label" style="font-size:10px;color:var(--text3)">Tarimas</div>'
+    + '<div class="qty-ctrl">'
+    + '<button class="qty-btn" onclick="setTarimas(\'' + sku + '\',' + (st.tarimas - 1) + ')">−</button>'
+    + '<input class="qty-num" type="number" value="' + st.tarimas + '" min="1" onchange="setTarimas(\'' + sku + '\',this.value)">'
+    + '<button class="qty-btn" onclick="setTarimas(\'' + sku + '\',' + (st.tarimas + 1) + ')">+</button>'
+    + '</div>'
+    + '</div>'
+ 
+    + '<div class="pallet-row">'
+    + '<div class="pallet-label" style="font-size:10px;color:var(--text3)">Cajas / tar</div>'
+    + '<div class="cajas-wrap">'
+    + '<div class="qty-ctrl">'
+    + '<button class="qty-btn" onclick="setCajasTar(\'' + sku + '\',' + (st.cajasTar - 1) + ')">−</button>'
+    + '<input class="qty-num" type="number" value="' + st.cajasTar + '" min="1" onchange="setCajasTar(\'' + sku + '\',this.value)">'
+    + '<button class="qty-btn" onclick="setCajasTar(\'' + sku + '\',' + (st.cajasTar + 1) + ')">+</button>'
+    + '</div>'
+    + '<span class="' + stdClass + '">' + stdLabel + '</span>'
+    + '</div>'
+    + '</div>'
+ 
+    + '<div class="mini-stats">'
+    + '<div class="mini-stat">Cajas: <strong>' + (st.cajasTar * st.tarimas).toLocaleString() + '</strong></div>'
+    + '<div class="mini-stat">Peso: <strong>' + r.pesoTotal.toLocaleString('es-MX', {maximumFractionDigits:0}) + ' kg</strong></div>'
+    + '</div>'
+    + '<div class="mini-stats" style="margin-top:3px;">'
+    + '<div class="mini-stat">Piezas: <strong>' + (st.cajasTar * st.tarimas * prod.pz).toLocaleString() + '</strong></div>'
+    + '</div>'
+    + '</div>'
+ 
+    // RIGHT: Precios
+    + '<div class="card-section">'
+    + '<div class="section-title">Precios</div>'
+    + precioSection
+    + floorAndMargin
+    + '</div>'
+ 
+    + '</div>'  // card-body
+    + '</div>'; // load-card
+}
+ 
+ 
+function renderCards() {
+  const area = document.getElementById('loadCards');
+  const empty = document.getElementById('emptyState');
+  const keys = Object.keys(load);
+ 
+  if (keys.length === 0) {
+    empty.style.display = 'flex';
+    area.innerHTML = '';
+    return;
+  }
+  empty.style.display = 'none';
+  area.innerHTML = keys.map(buildCardHTML).join('');
+}
+ 
+// -------------------------------------------------------
+// GAUGES & FOOTER
+// -------------------------------------------------------
+function fmt(n, dec=0) {
+  return n.toLocaleString('es-MX', {minimumFractionDigits: dec, maximumFractionDigits: dec});
+}
+ 
+function colorByRange(val, min, max) {
+  if (val > max) return 'var(--red)';
+  if (val >= min) return 'var(--green)';
+  return 'var(--amber)';
+}
+ 
+function renderGauges() {
+  const t = calcTotals();
+  const MAX_TAR = 30, PMIN = 18500, PMAX = 20000;
+ 
+  const tarColor = t.totalTar > MAX_TAR ? 'g-bad' : t.totalTar > 0 ? 'g-ok' : 'g-dim';
+  const pesoColor = t.totalPeso > PMAX ? 'g-bad' : t.totalPeso >= PMIN ? 'g-ok' : t.totalPeso > 0 ? 'g-warn' : 'g-dim';
+ 
+  document.getElementById('gTar').textContent = t.totalTar;
+  document.getElementById('gTar').className = 'gauge-num ' + tarColor;
+  document.getElementById('gPeso').textContent = fmt(t.totalPeso);
+  document.getElementById('gPeso').className = 'gauge-num ' + pesoColor;
+  document.getElementById('gCajas').textContent = fmt(t.totalCajas);
+  document.getElementById('gCajas').className = 'gauge-num ' + (t.totalCajas > 0 ? 'g-ok' : 'g-dim');
+ 
+  const tarPct = Math.min(t.totalTar / MAX_TAR * 100, 105);
+  const pesoPct = Math.min(t.totalPeso / PMAX * 100, 105);
+  const tarBarColor = t.totalTar > MAX_TAR ? '#9b1c1c' : t.totalTar >= 25 ? '#1a6b3a' : '#92400e';
+  const pesoBarColor = t.totalPeso > PMAX ? '#9b1c1c' : t.totalPeso >= PMIN ? '#1a6b3a' : '#92400e';
+ 
+  document.getElementById('bTar').style.width = tarPct + '%';
+  document.getElementById('bTar').style.background = tarBarColor;
+  document.getElementById('bTarVal').textContent = t.totalTar + ' / 30';
+  document.getElementById('bTarVal').style.color = tarBarColor;
+ 
+  document.getElementById('bPeso').style.width = pesoPct + '%';
+  document.getElementById('bPeso').style.background = pesoBarColor;
+  document.getElementById('bPesoVal').textContent = fmt(t.totalPeso) + ' / 20,000 kg';
+  document.getElementById('bPesoVal').style.color = pesoBarColor;
+ 
+  // Utilidad
+  const util = t.utilidad;
+  const uColor = util > 4000 ? 'var(--amber)' : util >= 1000 ? 'var(--green)' : util > 0 ? 'var(--red)' : 'var(--text3)';
+  document.getElementById('uVal1').textContent = t.totalCajas > 0 ? '$' + fmt(util) : '-';
+  document.getElementById('uVal1').style.color = uColor;
+  // Min (5% all)
+  const utilMin = calcUtilAtMargen(5);
+  const utilMax = calcUtilAtMargen(20);
+  const uColorMin = utilMin >= 1000 ? 'var(--green)' : 'var(--red)';
+  const uColorMax = utilMax >= 1000 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('uVal2').textContent = t.totalCajas > 0 ? '$' + fmt(utilMin) : '-';
+  document.getElementById('uVal2').style.color = uColorMin;
+  document.getElementById('uVal3').textContent = t.totalCajas > 0 ? '$' + fmt(utilMax) : '-';
+  document.getElementById('uVal3').style.color = uColorMax;
+ 
+  // Status chip
+  const chip = document.getElementById('statusPill');
+  if (t.totalCajas === 0) {
+    chip.textContent = 'CAMIÓN VACÍO'; chip.className = 'status-pill pill-empty';
+  } else if (t.totalTar > MAX_TAR) {
+    chip.textContent = '✕ EXCEDE ' + (t.totalTar - MAX_TAR) + ' TARIMAS'; chip.className = 'status-pill pill-bad';
+  } else if (t.totalPeso > PMAX) {
+    chip.textContent = '✕ SOBREPESO ' + fmt(t.totalPeso - PMAX) + ' KG'; chip.className = 'status-pill pill-bad';
+  } else if (t.totalPeso < PMIN) {
+    chip.textContent = '⚠ FALTAN ' + fmt(PMIN - t.totalPeso) + ' KG'; chip.className = 'status-pill pill-warn';
+  } else if (util >= 1000) {
+    chip.textContent = 'v LISTO . $' + fmt(util) + ' USD'; chip.className = 'status-pill pill-ok';
+  } else {
+    chip.textContent = '⚠ UTILIDAD BAJA'; chip.className = 'status-pill pill-warn';
+  }
+ 
+  // TC display
+  document.getElementById('tcDisplay').textContent = 'TC: $' + p('tc').toFixed(2);
+}
+ 
+function calcUtilAtMargen(margenPct) {
+  const skus = Object.keys(load);
+  if (!skus.length) return 0;
+  let ingreso = 0, totalTar = 0, costoTotalScenario = 0;
+  const TC = p('tc'), etiqPrecio = p('etiqueta');
+  skus.forEach(sku => {
+    const prod = CAT.find(x => x.sku === sku);
+    const st = load[sku];
+    const cajas = st.cajasTar * st.tarimas;
+    totalTar += st.tarimas;
+    const costoSinIVA = st.costoIVA > 0 ? st.costoIVA / (1 + IVA) : 0;
+    const etiqCaja = prod.pz * etiqPrecio;
+    const costoNeto = costoSinIVA + etiqCaja;
+    const costoNetoCajas = costoNeto * cajas / TC;
+    const pvpUSD = costoNeto > 0 ? costoNeto * (1 + margenPct/100) / TC : 0;
+    ingreso += pvpUSD * cajas;
+    costoTotalScenario += costoNetoCajas;
+  });
+  return ingreso - costoTotalScenario - calcLogistica(totalTar);
+}
+ 
+function renderFooter() {
+  const t = calcTotals();
+  document.getElementById('ftLog').textContent = t.totalCajas > 0 ? '$' + fmt(t.logistica) + ' USD' : '$0 USD';
+  document.getElementById('ftCosto').textContent = t.totalCajas > 0 ? '$' + fmt(t.costoTotalUSD) + ' USD' : '$0 USD';
+  document.getElementById('ftIngreso').textContent = t.totalCajas > 0 ? '$' + fmt(t.ingresoUSD) + ' USD' : '$0 USD';
+  const utilColor = t.utilidad >= 1000 ? 'var(--green)' : t.utilidad > 0 ? 'var(--amber)' : 'var(--red)';
+  document.getElementById('ftUtilidad').textContent = t.totalCajas > 0 ? '$' + fmt(t.utilidad) + ' USD' : '$0 USD';
+  document.getElementById('ftUtilidad').style.color = utilColor;
+}
+ 
+function onParamChange() {
+  render();
+}
+ 
+ 
+// -------------------------------------------------------
+// MODAL
+// -------------------------------------------------------
+let activeTab = 'save';
+let currentScenario = null; // { cliente, po, version, fecha, notas }
+ 
+function openModal() {
+  document.getElementById('scFecha').value = new Date().toISOString().split('T')[0];
+  if (currentScenario) {
+    document.getElementById('scCliente').value = currentScenario.cliente || '';
+    document.getElementById('scPO').value      = currentScenario.po      || '';
+    document.getElementById('scVersion').value = currentScenario.version || '';
+    document.getElementById('scFecha').value   = currentScenario.fecha   || document.getElementById('scFecha').value;
+    document.getElementById('scNotas').value   = currentScenario.notas   || '';
+  }
+  switchTab('save');
+  document.getElementById('modalOverlay').classList.add('open');
+}
+ 
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+ 
+function closeModalIfOutside(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+ 
+function switchTab(tab) {
+  activeTab = tab;
+  document.getElementById('tabSave').classList.toggle('active', tab === 'save');
+  document.getElementById('tabLoad').classList.toggle('active', tab === 'load');
+  document.getElementById('paneSave').style.display = tab === 'save' ? '' : 'none';
+  document.getElementById('paneLoad').style.display = tab === 'load' ? '' : 'none';
+  document.getElementById('modalActionBtn').textContent = tab === 'save' ? 'Guardar escenario' : 'Cerrar';
+  document.getElementById('modalActionBtn').onclick = tab === 'save' ? saveScenario : closeModal;
+  if (tab === 'load') renderScenarioList();
+}
+ 
+// -------------------------------------------------------
+// SCENARIO STORAGE
+// -------------------------------------------------------
+function getScenarios() {
+  try { return JSON.parse(localStorage.getItem('fmx_scenarios') || '[]'); }
+  catch(e) { return []; }
+}
+ 
+function saveScenarios(arr) {
+  localStorage.setItem('fmx_scenarios', JSON.stringify(arr));
+}
+ 
+function saveScenario() {
+  const warn = document.getElementById('saveWarning');
+  const cliente = document.getElementById('scCliente').value.trim();
+  const po      = document.getElementById('scPO').value.trim();
+  const version = document.getElementById('scVersion').value.trim() || 'v1';
+  const fecha   = document.getElementById('scFecha').value;
+  const notas   = document.getElementById('scNotas').value.trim();
+ 
+  if (!cliente) { warn.textContent = 'El nombre del cliente es obligatorio.'; warn.style.display=''; return; }
+  if (!po)      { warn.textContent = 'El número de PO / pedido es obligatorio.'; warn.style.display=''; return; }
+  if (Object.keys(load).length === 0) { warn.textContent = 'El camión está vacío - agrega productos primero.'; warn.style.display=''; return; }
+  warn.style.display = 'none';
+ 
+  const meta = { cliente, po, version, fecha, notas };
+  const params = { tc: p('tc'), flete: p('flete'), agmx: p('agmx'), agusa: p('agusa'),
+                   iousa: p('iousa'), io3pl: p('io3pl'), costotar: p('costotar'), etiqueta: p('etiqueta') };
+  const totals = calcTotals();
+ 
+  const scenario = {
+    id: Date.now(),
+    meta,
+    params,
+    load: JSON.parse(JSON.stringify(load)),
+    totals: { tarimas: totals.totalTar, cajas: totals.totalCajas, peso: totals.totalPeso,
+              ingreso: totals.ingresoUSD, costo: totals.costoTotalUSD,
+              logistica: totals.logistica, utilidad: totals.utilidad },
+    savedAt: new Date().toISOString()
+  };
+ 
+  const arr = getScenarios();
+  arr.unshift(scenario);
+  saveScenarios(arr);
+ 
+  currentScenario = meta;
+  updateScenarioChip();
+  closeModal();
+  showToast('Escenario guardado: ' + cliente + ' . ' + po + ' . ' + version);
+}
+ 
+function loadScenario(id) {
+  const arr = getScenarios();
+  const sc = arr.find(s => s.id === id);
+  if (!sc) return;
+ 
+  // Restore params
+  ['tc','flete','agmx','agusa','iousa','io3pl','costotar','etiqueta'].forEach(k => {
+    const el = document.getElementById(k);
+    if (el && sc.params[k] !== undefined) el.value = sc.params[k];
+  });
+ 
+  // Restore load
+  load = JSON.parse(JSON.stringify(sc.load));
+  currentScenario = sc.meta;
+  updateScenarioChip();
+  render();
+  closeModal();
+  showToast('Escenario cargado: ' + sc.meta.cliente + ' . ' + sc.meta.po);
+}
+ 
+function deleteScenario(id) {
+  const arr = getScenarios().filter(s => s.id !== id);
+  saveScenarios(arr);
+  renderScenarioList();
+}
+ 
+function renderScenarioList() {
+  const arr = getScenarios();
+  const el = document.getElementById('scenarioList');
+  if (!arr.length) {
+    el.innerHTML = '<div class="empty-scenarios">No hay escenarios guardados aún.</div>';
+    return;
+  }
+  el.innerHTML = arr.map(sc => {
+    const d = sc.meta.fecha ? sc.meta.fecha : sc.savedAt.split('T')[0];
+    const util = sc.totals.utilidad;
+    const uColor = util >= 1000 ? '#1a6b3a' : util > 0 ? '#92400e' : '#9b1c1c';
+    return `
+      <div class="scenario-item">
+        <div class="sc-info">
+          <div class="sc-name">${sc.meta.cliente} <span style="font-weight:400;color:var(--text3)">. ${sc.meta.po} . ${sc.meta.version}</span></div>
+          <div class="sc-meta">${d} . ${sc.totals.tarimas} tar . ${sc.totals.cajas.toLocaleString()} cajas . ${sc.totals.peso.toLocaleString('es-MX',{maximumFractionDigits:0})} kg . <span style="color:${uColor}">$${Math.round(util).toLocaleString()} USD util</span>${sc.meta.notas ? ' . ' + sc.meta.notas : ''}</div>
+        </div>
+        <button class="sc-btn" onclick="loadScenario(${sc.id})">Cargar</button>
+        <button class="sc-btn del" onclick="deleteScenario(${sc.id})">✕</button>
+      </div>
+    `;
+  }).join('');
+}
+ 
+function updateScenarioChip() {
+  const chip = document.getElementById('currentScenarioChip');
+  if (!currentScenario) { chip.style.display = 'none'; return; }
+  chip.textContent = currentScenario.cliente + ' . ' + currentScenario.po + ' . ' + currentScenario.version;
+  chip.style.display = '';
+}
+ 
+// -------------------------------------------------------
+// TOAST
+// -------------------------------------------------------
+function showToast(msg) {
+  let t = document.getElementById('fmxToast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'fmxToast';
+    t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);background:#1a1816;color:#f5f3ef;font-family:var(--mono);font-size:12px;padding:9px 18px;border-radius:20px;z-index:9999;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  t.style.transform = 'translateX(-50%) translateY(0)';
+  clearTimeout(t._timeout);
+  t._timeout = setTimeout(() => { t.style.opacity='0'; t.style.transform='translateX(-50%) translateY(8px)'; }, 2800);
+}
+ 
+// -------------------------------------------------------
+// EXPORT - SHARED HELPERS
+// -------------------------------------------------------
+function getExportMeta() {
+  return currentScenario || { cliente: 'FORMEXA', po: '-', version: 'v1', fecha: new Date().toISOString().split('T')[0], notas: '' };
+}
+ 
+function buildExportRows() {
+  const TC = p('tc'), etiqPrecio = p('etiqueta');
+  const rows = [];
+  Object.keys(load).forEach(sku => {
+    const r = calcRow(sku);
+    const st = load[sku];
+    rows.push({
+      sku,
+      nombre: r.prod.n,
+      tarimas: st.tarimas,
+      cajasTar: st.cajasTar,
+      cajas: r.cajas,
+      piezas: r.cajas * r.prod.pz,
+      kg: r.pesoTotal,
+      costoIVA: st.costoIVA,
+      costoSinIVA: r.costoSinIVA,
+      etiqCaja: r.etiqCaja,
+      costoNeto: r.costoNeto,
+      margen: st.margen,
+      pisoUSD: r.pisoUSD,
+      pvUSD: r.pvpUSD,
+      pvMXN: r.pvpMXN,
+      ingresoUSD: r.pvpUSD * r.cajas,
+    });
+  });
+  return rows;
+}
+ 
+// -------------------------------------------------------
+// EXPORT EXCEL (SheetJS)
+// -------------------------------------------------------
+function exportXLSX() {
+  if (!window.XLSX) { showToast('Cargando librería...'); return; }
+  const skus = Object.keys(load);
+  if (!skus.length) { showToast('El camión está vacío'); return; }
+ 
+  const meta = getExportMeta();
+  const totals = calcTotals();
+  const rows = buildExportRows();
+  const TC = p('tc');
+ 
+  const wb = XLSX.utils.book_new();
+ 
+  // ── Sheet 1: Cotización (vista cliente, sin costos internos) ──────────────
+  const cotData = [
+    ['FORMEXA ESTRATEGIAS DE NEGOCIOS'],
+    ['Cotización para: ' + meta.cliente],
+    ['PO / Pedido: ' + meta.po + '   Versión: ' + meta.version + '   Fecha: ' + meta.fecha],
+    meta.notas ? ['Notas: ' + meta.notas] : [''],
+    [''],
+    ['SKU', 'PRODUCTO', 'TARIMAS', 'CAJAS/TAR', 'CAJAS TOTAL', 'PIEZAS', 'PESO KG', 'PRECIO VENTA USD/CAJA', 'PRECIO VENTA MXN/CAJA', 'INGRESO TOTAL USD'],
+  ];
+  rows.forEach(r => {
+    cotData.push([r.sku, r.nombre, r.tarimas, r.cajasTar, r.cajas, r.piezas,
+      +r.kg.toFixed(1), +r.pvUSD.toFixed(2), +r.pvMXN.toFixed(2), +r.ingresoUSD.toFixed(2)]);
+  });
+  cotData.push(['']);
+  cotData.push(['', '', 'TOTALES:', totals.totalTar, '', totals.totalCajas, '', +totals.totalPeso.toFixed(0), '', '', +totals.ingresoUSD.toFixed(2)]);
+  cotData.push(['', '', 'TIPO DE CAMBIO:', TC]);
+ 
+  const wsCot = XLSX.utils.aoa_to_sheet(cotData);
+  wsCot['!cols'] = [{wch:12},{wch:42},{wch:10},{wch:10},{wch:12},{wch:10},{wch:10},{wch:22},{wch:22},{wch:18}];
+  XLSX.utils.book_append_sheet(wb, wsCot, 'Cotización');
+ 
+  // ── Sheet 2: Análisis interno (con costos y utilidad) ────────────────────
+  const analData = [
+    ['ANÁLISIS INTERNO - FORMEXA'],
+    ['Cliente: ' + meta.cliente + '   PO: ' + meta.po + '   Versión: ' + meta.version + '   Fecha: ' + meta.fecha],
+    [''],
+    ['SKU', 'PRODUCTO', 'TARIMAS', 'CAJAS', 'COSTO C/IVA', 'COSTO S/IVA', 'ETIQUETA', 'COSTO NETO', 'MARGEN %', 'PRECIO PISO USD', 'PV USD/CAJA', 'INGRESO USD', 'COSTO USD'],
+  ];
+  rows.forEach(r => {
+    analData.push([r.sku, r.nombre, r.tarimas, r.cajas,
+      +r.costoIVA.toFixed(2), +r.costoSinIVA.toFixed(2), +r.etiqCaja.toFixed(2), +r.costoNeto.toFixed(2),
+      (r.margen/100), +r.pisoUSD.toFixed(2), +r.pvUSD.toFixed(2),
+      +r.ingresoUSD.toFixed(2), +(r.costoNeto * r.cajas / TC).toFixed(2)]);
+  });
+  analData.push(['']);
+  analData.push(['RESUMEN DEL CAMIÓN']);
+  analData.push(['Total tarimas', totals.totalTar]);
+  analData.push(['Total cajas', totals.totalCajas]);
+  analData.push(['Peso neto (kg)', +totals.totalPeso.toFixed(0)]);
+  analData.push(['Ingreso total (USD)', +totals.ingresoUSD.toFixed(2)]);
+  analData.push(['Costo mercancía (USD)', +totals.costoTotalUSD.toFixed(2)]);
+  analData.push(['Logística (USD)', +totals.logistica.toFixed(2)]);
+  analData.push(['UTILIDAD NETA (USD)', +totals.utilidad.toFixed(2)]);
+  analData.push(['']);
+  analData.push(['DESGLOSE LOGÍSTICA']);
+  analData.push(["Flete 53'", p('flete')]);
+  analData.push(['Agente Aduanal MX (MXN)', p('agmx')]);
+  analData.push(['Agente Aduanal USA', p('agusa')]);
+  analData.push(['In/Out USA (x tarima)', p('iousa')]);
+  analData.push(['In+Out 3PL MX (MXN/tar)', p('io3pl')]);
+  analData.push(['Tarima c/IVA (MXN)', +(p('costotar') * 1.16).toFixed(2)]);
+  analData.push(['Tipo de cambio', TC]);
+ 
+  const wsAnal = XLSX.utils.aoa_to_sheet(analData);
+  wsAnal['!cols'] = [{wch:12},{wch:42},{wch:10},{wch:10},{wch:14},{wch:14},{wch:10},{wch:12},{wch:10},{wch:16},{wch:14},{wch:14},{wch:14}];
+  // Format margen column as percentage
+  XLSX.utils.book_append_sheet(wb, wsAnal, 'Análisis Interno');
+ 
+  const fname = `FORMEXA_${meta.cliente.replace(/\s+/g,'_')}_${meta.po}_${meta.version}_${meta.fecha}.xlsx`;
+  XLSX.writeFile(wb, fname);
+  showToast('Excel exportado: ' + fname);
+}
+ 
+// -------------------------------------------------------
+// EXPORT PDF (jsPDF + autoTable)
+// -------------------------------------------------------
+function exportPDF() {
+  if (!window.jspdf) { showToast('Cargando librería...'); return; }
+  const skus = Object.keys(load);
+  if (!skus.length) { showToast('El camión está vacío'); return; }
+ 
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
+  const meta = getExportMeta();
+  const totals = calcTotals();
+  const rows = buildExportRows();
+  const TC = p('tc');
+ 
+  const GREEN  = [26, 107, 58];
+  const DARK   = [26, 24, 22];
+  const LIGHT  = [245, 243, 239];
+  const MUTED  = [107, 101, 96];
+  const RED    = [155, 28, 28];
+  const W = doc.internal.pageSize.getWidth();
+ 
+  // ── Header band ───────────────────────────────────────────────────────────
+  doc.setFillColor(...DARK);
+  doc.rect(0, 0, W, 18, 'F');
+  doc.setTextColor(245, 243, 239);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(14);
+  doc.text('FORMEXA', 12, 11);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(160, 160, 160);
+  doc.text('SIMULADOR COMERCIAL - COTIZACIÓN', 52, 11);
+ 
+  // Right side: client + PO
+  doc.setTextColor(200, 200, 200);
+  doc.setFontSize(8);
+  doc.text(meta.cliente, W - 12, 7, { align: 'right' });
+  doc.text(`${meta.po}  .  ${meta.version}  .  ${meta.fecha}`, W - 12, 12, { align: 'right' });
+ 
+  // ── Subheader ─────────────────────────────────────────────────────────────
+  doc.setFillColor(...LIGHT);
+  doc.rect(0, 18, W, 10, 'F');
+  doc.setTextColor(...MUTED);
+  doc.setFontSize(7.5);
+  doc.setFont('helvetica', 'normal');
+ 
+  const sumItems = [
+    ['TARIMAS', totals.totalTar],
+    ['CAJAS', totals.totalCajas.toLocaleString()],
+    ['PESO NETO', totals.totalPeso.toLocaleString('es-MX',{maximumFractionDigits:0}) + ' kg'],
+    ['INGRESO', '$' + Math.round(totals.ingresoUSD).toLocaleString() + ' USD'],
+    ['LOGÍSTICA', '$' + Math.round(totals.logistica).toLocaleString() + ' USD'],
+    ['UTILIDAD NETA', '$' + Math.round(totals.utilidad).toLocaleString() + ' USD'],
+    ['TC', '$' + TC.toFixed(2)],
+  ];
+ 
+  const utilColor = totals.utilidad >= 1000 ? GREEN : RED;
+  let sx = 12;
+  sumItems.forEach(([label, val], i) => {
+    doc.setTextColor(...MUTED);
+    doc.setFont('helvetica', 'normal');
+    doc.text(label, sx, 23.5);
+    const isUtil = label === 'UTILIDAD NETA';
+    doc.setTextColor(...(isUtil ? utilColor : DARK));
+    doc.setFont('helvetica', 'bold');
+    doc.text(String(val), sx, 27);
+    sx += (W - 24) / sumItems.length;
+  });
+ 
+  // ── Products table ────────────────────────────────────────────────────────
+  const tableHead = [['SKU', 'PRODUCTO', 'TAR', 'CAJAS/TAR', 'CAJAS', 'PESO KG', 'MARGEN', 'PRECIO PISO USD', 'PV USD/CAJA', 'PV MXN/CAJA', 'INGRESO USD']];
+  const tableRows = rows.map(r => [
+    r.sku,
+    r.nombre.length > 36 ? r.nombre.substring(0,35)+'…' : r.nombre,
+    r.tarimas,
+    r.cajasTar,
+    r.cajas.toLocaleString(),
+    r.kg.toFixed(0),
+    r.margen + '%',
+    '$' + r.pisoUSD.toFixed(2),
+    '$' + r.pvUSD.toFixed(2),
+    r.pvMXN.toFixed(2),
+    '$' + Math.round(r.ingresoUSD).toLocaleString(),
+  ]);
+ 
+  doc.autoTable({
+    head: tableHead,
+    body: tableRows,
+    startY: 31,
+    margin: { left: 10, right: 10 },
+    styles: { fontSize: 7.5, cellPadding: 2, font: 'helvetica', textColor: DARK },
+    headStyles: { fillColor: GREEN, textColor: [255,255,255], fontStyle: 'bold', fontSize: 7 },
+    alternateRowStyles: { fillColor: [250, 249, 246] },
+    columnStyles: {
+      0: { cellWidth: 18 },
+      1: { cellWidth: 58 },
+      2: { cellWidth: 10, halign: 'center' },
+      3: { cellWidth: 12, halign: 'center' },
+      4: { cellWidth: 14, halign: 'right' },
+      5: { cellWidth: 14, halign: 'right' },
+      6: { cellWidth: 12, halign: 'center' },
+      7: { cellWidth: 22, halign: 'right' },
+      8: { cellWidth: 22, halign: 'right' },
+      9: { cellWidth: 22, halign: 'right' },
+      10: { cellWidth: 22, halign: 'right' },
+    },
+    didParseCell(data) {
+      // Color utilidad-related cells
+      if (data.section === 'body' && data.column.index === 7) {
+        const rowIdx = data.row.index;
+        const pvUSD = rows[rowIdx]?.pvUSD || 0;
+        const piso  = rows[rowIdx]?.pisoUSD || 0;
+        if (pvUSD < piso) data.cell.styles.textColor = RED;
+      }
+    }
+  });
+ 
+  // ── Footer ────────────────────────────────────────────────────────────────
+  const finalY = doc.lastAutoTable.finalY + 4;
+  doc.setDrawColor(...LIGHT);
+  doc.setLineWidth(0.3);
+  doc.line(10, finalY, W - 10, finalY);
+  doc.setFontSize(7);
+  doc.setTextColor(...MUTED);
+  doc.setFont('helvetica', 'normal');
+  const logStr = `Logística: Flete $${p('flete')} . Ag.MX $${p('agmx')} MXN . Ag.USA $${p('agusa')} . In/Out USA $${p('iousa')}/tar . In+Out 3PL $${p('io3pl')} MXN/tar . Tarima $${(p('costotar')*1.16).toFixed(0)} MXN c/IVA`;
+  doc.text(logStr, 10, finalY + 4);
+  if (meta.notas) doc.text('Notas: ' + meta.notas, 10, finalY + 8);
+  doc.text('Generado por FORMEXA Simulador Comercial . ' + new Date().toLocaleString('es-MX'), W - 10, finalY + 4, { align: 'right' });
+ 
+  const fname = `FORMEXA_${meta.cliente.replace(/\s+/g,'_')}_${meta.po}_${meta.version}_${meta.fecha}.pdf`;
+  doc.save(fname);
+  showToast('PDF exportado: ' + fname);
+}
+ 
+ 
+// -------------------------------------------------------
+// CUSTOM PRODUCT
+// -------------------------------------------------------
+function openCustomModal() {
+  document.getElementById('cpWarning').style.display = 'none';
+  ['cpNombre','cpSKU','cpPiezas','cpTarima','cpPeso','cpCosto','cpMarca'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('customModalOverlay').classList.add('open');
+}
+ 
+function closeCustomModal() {
+  document.getElementById('customModalOverlay').classList.remove('open');
+}
+ 
+function addCustomProduct() {
+  const warn = document.getElementById('cpWarning');
+  const nombre = document.getElementById('cpNombre').value.trim();
+  const skuRaw = document.getElementById('cpSKU').value.trim();
+  const grupo  = document.getElementById('cpGrupo').value;
+  const marca  = document.getElementById('cpMarca').value.trim() || 'CUSTOM';
+  const piezas = parseInt(document.getElementById('cpPiezas').value);
+  const tarima = parseInt(document.getElementById('cpTarima').value);
+  const peso   = parseFloat(document.getElementById('cpPeso').value);
+  const costo  = parseFloat(document.getElementById('cpCosto').value);
+ 
+  if (!nombre) { warn.textContent = 'El nombre del producto es obligatorio.'; warn.style.display=''; return; }
+  if (!piezas || piezas < 1) { warn.textContent = 'Ingresa las piezas por caja.'; warn.style.display=''; return; }
+  if (!tarima || tarima < 1) { warn.textContent = 'Ingresa las cajas por tarima.'; warn.style.display=''; return; }
+  if (!peso   || peso < 0.1) { warn.textContent = 'Ingresa el peso por caja.'; warn.style.display=''; return; }
+  warn.style.display = 'none';
+ 
+  // Generate a unique SKU if not provided
+  const sku = skuRaw || ('CUSTOM-' + Date.now().toString().slice(-5));
+ 
+  // Add to CAT temporarily (session only)
+  if (!CAT.find(x => x.sku === sku)) {
+    CAT.push({ sku, n: nombre, g: grupo, m: marca, pz: piezas, tarStd: tarima, kgCaja: peso });
+  }
+ 
+  const gm = parseInt(document.getElementById('globalMargen').value);
+  load[sku] = { tarimas: 1, cajasTar: tarima, costoIVA: costo || 0, proveedor: null, margen: gm };
+ 
+  closeCustomModal();
+  render();
+  showToast('Producto agregado: ' + nombre);
+}
+ 
+// -------------------------------------------------------
+// INIT
+// -------------------------------------------------------
+renderCatalog();
+renderGauges();
+renderFooter();
+</script>
+ 
+ 
+<!-- CUSTOM PRODUCT MODAL -->
+<div class="modal-overlay" id="customModalOverlay" onclick="if(event.target===this)closeCustomModal()">
+  <div class="modal" style="width:420px;">
+    <div class="modal-header">
+      <div class="modal-title">Agregar producto manual</div>
+      <button class="modal-close" onclick="closeCustomModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:12px;color:var(--text3);font-family:var(--mono);margin-bottom:14px;">Para productos que no están en el catálogo. Se agrega solo a esta carga.</div>
+      <div class="form-grid">
+        <div class="form-field full">
+          <div class="field-lbl">Nombre del producto</div>
+          <input class="field-input" id="cpNombre" type="text" placeholder="Ej. ARIEL PODS 24 PZS C/6">
+        </div>
+        <div class="form-field">
+          <div class="field-lbl">SKU / Clave</div>
+          <input class="field-input" id="cpSKU" type="text" placeholder="Ej. DET-CUSTOM-01">
+        </div>
+        <div class="form-field">
+          <div class="field-lbl">Grupo</div>
+          <select class="field-input" id="cpGrupo">
+            <option>DETERGENTE</option>
+            <option>SUAVIZANTE</option>
+            <option>LAVATRASTES</option>
+            <option>SHAMPOO</option>
+            <option>ACONDICIONADOR</option>
+            <option>CREMA PEINAR</option>
+            <option>JABON</option>
+            <option>OTRO</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <div class="field-lbl">Piezas por caja</div>
+          <input class="field-input" id="cpPiezas" type="number" placeholder="12" min="1">
+        </div>
+        <div class="form-field">
+          <div class="field-lbl">Cajas por tarima (STD)</div>
+          <input class="field-input" id="cpTarima" type="number" placeholder="60" min="1">
+        </div>
+        <div class="form-field">
+          <div class="field-lbl">Peso por caja (kg)</div>
+          <input class="field-input" id="cpPeso" type="number" placeholder="10.5" step="0.1" min="0.1">
+        </div>
+        <div class="form-field">
+          <div class="field-lbl">Costo c/IVA (MXN/caja)</div>
+          <input class="field-input" id="cpCosto" type="number" placeholder="250.00" step="0.5">
+        </div>
+        <div class="form-field">
+          <div class="field-lbl">Marca (opcional)</div>
+          <input class="field-input" id="cpMarca" type="text" placeholder="Ej. ARIEL">
+        </div>
+      </div>
+      <div id="cpWarning" style="display:none;font-size:12px;color:var(--red);font-family:var(--mono);margin-top:4px;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn-secondary" onclick="closeCustomModal()">Cancelar</button>
+      <button class="modal-btn-primary" onclick="addCustomProduct()">Agregar al camión</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- ── SCENARIOS MODAL ── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalIfOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Escenarios</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <div class="modal-tab active" id="tabSave" onclick="switchTab('save')">Guardar actual</div>
+        <div class="modal-tab" id="tabLoad" onclick="switchTab('load')">Mis escenarios</div>
+      </div>
+ 
+      <!-- TAB: SAVE -->
+      <div id="paneSave">
+        <div class="form-grid">
+          <div class="form-field full">
+            <div class="field-lbl">Cliente</div>
+            <input class="field-input" id="scCliente" type="text" placeholder="Ej. Sabeamex Distribution LLC">
+          </div>
+          <div class="form-field">
+            <div class="field-lbl">PO / Número de pedido</div>
+            <input class="field-input" id="scPO" type="text" placeholder="Ej. PO1019">
+          </div>
+          <div class="form-field">
+            <div class="field-lbl">Versión</div>
+            <input class="field-input" id="scVersion" type="text" placeholder="Ej. v1, v2, Propuesta A">
+          </div>
+          <div class="form-field">
+            <div class="field-lbl">Fecha</div>
+            <input class="field-input" id="scFecha" type="date">
+          </div>
+          <div class="form-field">
+            <div class="field-lbl">Notas (opcional)</div>
+            <input class="field-input" id="scNotas" type="text" placeholder="Ej. Precio negociado, condiciones especiales...">
+          </div>
+        </div>
+        <div id="saveWarning" style="display:none;font-size:12px;color:var(--red);font-family:var(--mono);margin-bottom:10px;"></div>
+      </div>
+ 
+      <!-- TAB: LOAD -->
+      <div id="paneLoad" style="display:none;">
+        <div class="scenario-list" id="scenarioList"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn-secondary" onclick="closeModal()">Cancelar</button>
+      <button class="modal-btn-primary" id="modalActionBtn" onclick="saveScenario()">Guardar escenario</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- ── LIBS (SheetJS + jsPDF) ── -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</body>
+</html>
