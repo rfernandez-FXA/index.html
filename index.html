@@ -1683,7 +1683,7 @@ function setCajasTar(sku, val) {
 function setCosto(sku, val, prov) {
   load[sku].costoIVA = parseFloat(val) || 0;
   if (prov !== undefined) load[sku].proveedor = prov;
-  renderCardOnly(sku);
+  updateCardCalcs(sku);
   renderGauges();
   renderFooter();
 }
@@ -1699,7 +1699,7 @@ function selectProveedor(sku, prov, precio) {
 function setMargen(sku, val) {
   const v = Math.max(0, parseFloat(val) || 0);
   load[sku].margen = v;
-  renderCardOnly(sku);
+  updateCardCalcs(sku);
   renderGauges();
   renderFooter();
 }
@@ -1745,7 +1745,7 @@ function buildPrecioSection(sku, st) {
     + refBadge
     + '<input id="ci-' + sku + '" class="costo-input" type="number" value="' + displayVal + '"'
     + ' placeholder="Ingresa tu precio de compra..."'
-    + ' onchange="setCosto(\'' + sku + '\',this.value)" step="0.5">'
+    + ' oninput="setCosto(\'' + sku + '\',this.value)" step="0.5">'
     + '</div>';
 }
  
@@ -1759,11 +1759,7 @@ function setPVDirectly(sku, pvUSD) {
   if (r.costoNeto <= 0) { load[sku].margen = 13; return; }
   const newMargen = Math.round((1 - r.costoNeto / (v * TC)) * 100);
   load[sku].margen = Math.max(0, newMargen);
-  // Update slider and label without full re-render
-  const slider = document.getElementById('ms-' + sku);
-  const label  = document.getElementById('mpct-' + sku);
-  if (slider) slider.value = load[sku].margen;
-  if (label)  label.textContent = load[sku].margen + '%';
+  updateCardCalcs(sku);
   renderGauges();
   renderFooter();
 }
@@ -1956,6 +1952,43 @@ function render() {
   renderCatalog(document.getElementById('search').value);
 }
  
+// Update only calculated display fields inside a card — preserves input focus
+function updateCardCalcs(sku) {
+  const r = calcRow(sku);
+  const st = load[sku];
+  if (!r || !st) return;
+ 
+  const isBelowFloor = st.costoIVA > 0 && r.pvpUSD < r.pisoUSD;
+  const pvColor = isBelowFloor ? 'var(--red)' : (r.pvpUSD > r.pisoUSD * 1.01 ? 'var(--green)' : 'var(--amber)');
+ 
+  const upd = (id, fn) => { const el = document.getElementById(id); if (el) fn(el); };
+ 
+  // Floor price
+  upd('floor-' + sku, el => { el.textContent = '$' + r.pisoUSD.toFixed(2) + ' USD'; });
+ 
+  // PV USD — only update if user is not actively typing in it
+  upd('pv-' + sku, el => {
+    if (document.activeElement !== el) el.value = r.pvpUSD.toFixed(2);
+    el.style.color = pvColor;
+    el.style.borderBottomColor = pvColor;
+  });
+  upd('pvdollar-' + sku, el => { el.style.color = pvColor; });
+ 
+  // PV MXN
+  upd('pvmxn-' + sku, el => { el.textContent = r.pvpMXN.toFixed(2); });
+ 
+  // Margin slider & label
+  upd('ms-' + sku, el => { if (document.activeElement !== el) el.value = st.margen; });
+  upd('mpct-' + sku, el => { el.textContent = st.margen + '%'; });
+ 
+  // Warning
+  upd('mwarn-' + sku, el => { el.style.display = isBelowFloor ? 'flex' : 'none'; });
+ 
+  // Mini stats
+  upd('stat-cajas-' + sku, el => { el.textContent = r.cajas.toLocaleString(); });
+  upd('stat-peso-'  + sku, el => { el.textContent = r.pesoTotal.toLocaleString('es-MX',{maximumFractionDigits:0}) + ' kg'; });
+}
+ 
 function renderCardOnly(sku) {
   const el = document.getElementById('card-' + sku);
   if (!el) return;
@@ -1982,7 +2015,7 @@ function buildCardHTML(sku) {
   let floorAndMargin = '';
   if (st.costoIVA > 0) {
     const warnHTML = isBelowFloor
-      ? '<div class="margin-warning show" style="color:var(--red);">⚠ precio por debajo del piso</div>'
+      ? '<div id="mwarn-\' + sku + \'" class="margin-warning show" style="color:var(--red);">⚠ precio por debajo del piso</div>'
       : '';
     floorAndMargin =
       '<div class="floor-line" style="margin-top:8px;">'
@@ -1990,7 +2023,7 @@ function buildCardHTML(sku) {
       + '<div class="floor-label">🔻 PRECIO PISO</div>'
       + '<div class="floor-sub">costo producto + etiqueta ÷ TC</div>'
       + '</div>'
-      + '<div class="floor-val">$' + r.pisoUSD.toFixed(2) + ' USD</div>'
+      + '<div class="floor-val" id="floor-' + sku + '">$' + r.pisoUSD.toFixed(2) + ' USD</div>'
       + '</div>'
  
       + '<div style="margin-top:8px;">'
@@ -2014,7 +2047,7 @@ function buildCardHTML(sku) {
       + '<input id="pv-' + sku + '" type="number" step="0.01"'
       + ' value="' + r.pvpUSD.toFixed(2) + '"'
       + ' style="width:64px;background:transparent;border:none;border-bottom:1.5px solid ' + pvpColor + ';color:' + pvpColor + ';font-family:var(--mono);font-size:13px;font-weight:700;text-align:center;outline:none;padding:0 2px;"'
-      + ' onchange="setPVDirectly(\'' + sku + '\',this.value)"'
+      + ' oninput="setPVDirectly(\'' + sku + '\',this.value)"'
       + ' title="Edita el PV directamente — ajusta el margen en reversa">'
       + '</div>'
       + '</div>'
@@ -2166,16 +2199,16 @@ function renderGauges() {
   // Utilidad
   const util = t.utilidad;
   const uColor = util > 4000 ? 'var(--amber)' : util >= 1000 ? 'var(--green)' : util > 0 ? 'var(--red)' : 'var(--text3)';
-  { const _e=gEl('uVal1'); if(_e) _e.textContent = t.totalCajas > 0 ? '$' + fmt(util) : '-'; }
+  { const _e=gEl('uVal1'); if(_e) _e.textContent = t.totalCajas > 0 ? '$' + util.toFixed(2) : '-'; }
   { const _e=gEl('uVal1'); if(_e) _e.style.color = uColor; }
   // Min (5% all)
   const utilMin = calcUtilAtMargen(5);
   const utilMax = calcUtilAtMargen(20);
   const uColorMin = utilMin >= 1000 ? 'var(--green)' : 'var(--red)';
   const uColorMax = utilMax >= 1000 ? 'var(--green)' : 'var(--red)';
-  { const _e=gEl('uVal2'); if(_e) _e.textContent = t.totalCajas > 0 ? '$' + fmt(utilMin) : '-'; }
+  { const _e=gEl('uVal2'); if(_e) _e.textContent = t.totalCajas > 0 ? '$' + utilMin.toFixed(2) : '-'; }
   { const _e=gEl('uVal2'); if(_e) _e.style.color = uColorMin; }
-  { const _e=gEl('uVal3'); if(_e) _e.textContent = t.totalCajas > 0 ? '$' + fmt(utilMax) : '-'; }
+  { const _e=gEl('uVal3'); if(_e) _e.textContent = t.totalCajas > 0 ? '$' + utilMax.toFixed(2) : '-'; }
   { const _e=gEl('uVal3'); if(_e) _e.style.color = uColorMax; }
  
   // Status chip
@@ -2222,17 +2255,18 @@ function calcUtilAtMargen(margenPct) {
  
 function renderFooter() {
   const t = calcTotals();
+  const fmtUSD = n => n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
   const set = (id, val, color) => {
     const el = document.getElementById(id);
     if (!el) return;
     el.textContent = val;
     if (color !== undefined) el.style.color = color;
   };
-  set('ftLog',      t.totalCajas > 0 ? '$' + fmt(t.logistica)     + ' USD' : '$0 USD');
-  set('ftCosto',    t.totalCajas > 0 ? '$' + fmt(t.costoTotalUSD)  + ' USD' : '$0 USD');
-  set('ftIngreso',  t.totalCajas > 0 ? '$' + fmt(t.ingresoUSD)     + ' USD' : '$0 USD');
+  set('ftLog',      t.totalCajas > 0 ? '$' + fmtUSD(t.logistica)     + ' USD' : '$0.00 USD');
+  set('ftCosto',    t.totalCajas > 0 ? '$' + fmtUSD(t.costoTotalUSD)  + ' USD' : '$0.00 USD');
+  set('ftIngreso',  t.totalCajas > 0 ? '$' + fmtUSD(t.ingresoUSD)     + ' USD' : '$0.00 USD');
   const utilColor = t.utilidad >= 1000 ? 'var(--green)' : t.utilidad > 0 ? 'var(--amber)' : 'var(--red)';
-  set('ftUtilidad', t.totalCajas > 0 ? '$' + fmt(t.utilidad)       + ' USD' : '$0 USD', utilColor);
+  set('ftUtilidad', t.totalCajas > 0 ? '$' + fmtUSD(t.utilidad)       + ' USD' : '$0.00 USD', utilColor);
 }
  
 // Params cache for cloud sync
